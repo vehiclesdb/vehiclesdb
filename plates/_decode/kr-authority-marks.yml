@@ -51,18 +51,20 @@ authority:
   name: 국토교통부 (Ministry of Land, Infrastructure and Transport) — 「자동차 등록번호판 등의 기준에 관한 고시」 제6조
   url: "https://www.law.go.kr/%ED%96%89%EC%A0%95%EA%B7%9C%EC%B9%99/%EC%9E%90%EB%8F%99%EC%B0%A8%EB%93%B1%EB%A1%9D%EB%B2%88%ED%98%B8%ED%8C%90%EB%93%B1%EC%9D%98%EA%B8%B0%EC%A4%80%EC%97%90%EA%B4%80%ED%95%9C%EA%B3%A0%EC%8B%9C"
 sources:
-  - "https://www.law.go.kr/DRF/lawService.do?OC=test&target=admrul&ID=2100000256300&type=XML  # 제2025-121호 Art. 6 text (quoted in full above) + its list image flSeq=150966225 — all 17 rows"
-  - "https://www.law.go.kr/DRF/lawService.do?OC=test&target=law&LM=%EC%9E%90%EB%8F%99%EC%B0%A8%EA%B4%80%EB%A6%AC%EB%B2%95%20%EC%8B%9C%ED%96%89%EA%B7%9C%EC%B9%99&type=XML  # 시행규칙 제6조제2항, quoted above, tagged [전문개정 2004.12.6]"
-  - "https://www.law.go.kr/DRF/lawService.do?OC=test&target=admrul&ID=2000000009069&type=XML  # 제2009-812호 Art. 6 — the same proviso wording ('비사업용 및 대여사업용 ... 기호표시를 하지 아니하며'), i.e. the region-less private plate was already the rule in 2009"
-accessed: "2026-08-02"
-period: { start: 2012 }
+  - "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000268520  # 제2025-676호 (in force 2026-11-28) Art. 6 text + list image flSeq=158473203 — all 17 rows, re-read 2026-11-28, identical to 제2025-121호 (flSeq 150966225); accessed 2026-11-28"
+  - "https://www.law.go.kr/%EB%B2%95%EB%A0%B9/%EC%9E%90%EB%8F%99%EC%B0%A8%EA%B4%80%EB%A6%AC%EB%B2%95%EC%8B%9C%ED%96%89%EA%B7%9C%EC%B9%99  # 시행규칙 제6조제2항, quoted above, tagged [전문개정 2004.12.6]"
+  - "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2000000009069  # 제2009-812호 Art. 6 — 16 marks (no 세종), list image flSeq 5123235; and its attachment flSeq 1790135, the 제2008-243호 text (2008-06-20) printing the same 16 marks — the earliest primary reading; accessed 2026-11-28"
+  - "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2000000077765  # 국토해양부고시 제2012-267호 (2012-05-29, 시행 2012-07-01): adds '세종특별자치시 : 세종'; its attached 제개정문 (flSeq 10544653) states the reason — '세종특별자치시가 신설됨에 따라 … 자동차 번호판에 기호표시 \"세종\"을 추가'; accessed 2026-11-28"
+accessed: "2026-11-28"
+verified: { date: "2026-11-28", method: "Art. 6 list read in every archived version and in the 2008-243 text; PRD-PLATES §5.3 dossier data/review/plates-verify/kr.md" }
+period: { start: 2008 }
 period_evidence: instrument-in-force-upper-bound
 period_note: >-
-  The seventeen-row list as transcribed can be no older than 2012: 세종특별자치시
-  (Sejong Special Self-Governing City) was created on 2012-07-01 and its mark
-  세종 is in the list. The other sixteen marks are much older. The list is NOT
-  dated inside the notice, so 2012 is a floor derived from one row, and this
-  record says so rather than dating the table to the notice's own promulgation.
+  Sixteen marks are printed identically in the 제2008-243호 text (2008-06-20,
+  the earliest primary reading) and every version to date; 세종 joined on
+  2012-07-01 (row-level `added`). The 2008 floor is an upper bound: the marks
+  are the province abbreviations of the pre-2004 regional plates and are far
+  older, but no older list was read for this table.
 maximal_munch: false
 maximal_munch_note: >-
   Unlike the Spanish province contraseñas, Korean authority marks are NOT
@@ -73,13 +75,13 @@ maximal_munch_note: >-
 # ---------------------------------------------------------------------------
 # NAMING DRIFT, RECORDED (PRD-PLATES §9 "region-decode tables rot").
 # Two of the seventeen jurisdictions have been renamed since the notice's list
-# was last set, and the notice still prints the OLD full names. The two-syllable
-# MARKS are unaffected — 강원 and 전북 are what the plate shows either way — so
-# the decode is stable and only the `name_ko_in_notice` column is stale.
-#   * 강원도 -> 강원특별자치도 (Gangwon State), effective 2023-06-11
-#   * 전라북도 -> 전북특별자치도 (Jeonbuk State), effective 2024-01-18
-# Those two renamings are NOT sourced here (they are outside this notice); they
-# are flagged as a verification target rather than asserted.
+# was last set, and the notice (제2025-676호) still prints the OLD full names.
+# The two-syllable MARKS are unaffected — 강원 and 전북 are what the plate shows
+# either way — so the decode is stable and only `name_ko_in_notice` is stale.
+#   * 강원도 -> 강원특별자치도, in force 2023-06-11 (법률 제18875호)
+#   * 전라북도 -> 전북특별자치도, in force 2024-01-18 (법률 제19214호)
+# Both renamings are now sourced to their enacting statutes (per-row
+# `naming_drift_source`, verified 2026-11-28).
 # ---------------------------------------------------------------------------
 codes:
   - { mark: "서울", name_ko_in_notice: "서울특별시", name_en: "Seoul Special City", iso_3166_2: "KR-11" }
@@ -89,12 +91,12 @@ codes:
   - { mark: "광주", name_ko_in_notice: "광주광역시", name_en: "Gwangju Metropolitan City", iso_3166_2: "KR-29" }
   - { mark: "대전", name_ko_in_notice: "대전광역시", name_en: "Daejeon Metropolitan City", iso_3166_2: "KR-30" }
   - { mark: "울산", name_ko_in_notice: "울산광역시", name_en: "Ulsan Metropolitan City", iso_3166_2: "KR-31" }
-  - { mark: "세종", name_ko_in_notice: "세종특별자치시", name_en: "Sejong Special Self-Governing City", iso_3166_2: "KR-50" }
+  - { mark: "세종", name_ko_in_notice: "세종특별자치시", name_en: "Sejong Special Self-Governing City", iso_3166_2: "KR-50", added: "2012-07-01", added_by: "국토해양부고시 제2012-267호", added_evidence: instrument-amendment }
   - { mark: "경기", name_ko_in_notice: "경기도", name_en: "Gyeonggi Province", iso_3166_2: "KR-41" }
-  - { mark: "강원", name_ko_in_notice: "강원도", name_en: "Gangwon", iso_3166_2: "KR-42", naming_drift: "renamed 강원특별자치도 in 2023; mark unchanged; renaming not sourced here" }
+  - { mark: "강원", name_ko_in_notice: "강원도", name_en: "Gangwon", iso_3166_2: "KR-42", naming_drift: "renamed 강원특별자치도 from 2023-06-11 by 「강원특별자치도 설치 등에 관한 특별법」 (법률 제18875호, 2022-06-10 제정, 시행 2023-06-11); the notice still prints 강원도; mark unchanged", naming_drift_source: "https://www.law.go.kr/%EB%B2%95%EB%A0%B9/%EA%B0%95%EC%9B%90%ED%8A%B9%EB%B3%84%EC%9E%90%EC%B9%98%EB%8F%84%EC%84%A4%EC%B9%98%EB%B0%8F%EB%AF%B8%EB%9E%98%EC%82%B0%EC%97%85%EA%B8%80%EB%A1%9C%EB%B2%8C%EB%8F%84%EC%8B%9C%EC%A1%B0%EC%84%B1%EC%9D%84%EC%9C%84%ED%95%9C%ED%8A%B9%EB%B3%84%EB%B2%95  # version list: [시행2023. 6. 11.] [법률 제18875호 2022. 6. 10., 제정]; accessed 2026-11-28" }
   - { mark: "충북", name_ko_in_notice: "충청북도", name_en: "North Chungcheong Province", iso_3166_2: "KR-43" }
   - { mark: "충남", name_ko_in_notice: "충청남도", name_en: "South Chungcheong Province", iso_3166_2: "KR-44" }
-  - { mark: "전북", name_ko_in_notice: "전라북도", name_en: "North Jeolla", iso_3166_2: "KR-45", naming_drift: "renamed 전북특별자치도 in 2024; mark unchanged; renaming not sourced here" }
+  - { mark: "전북", name_ko_in_notice: "전라북도", name_en: "North Jeolla", iso_3166_2: "KR-45", naming_drift: "renamed 전북특별자치도 from 2024-01-18 by 「전북특별자치도 설치 등에 관한 특별법」 (법률 제19214호, 2023-01-17 제정, 시행 2024-01-18); the notice still prints 전라북도; mark unchanged", naming_drift_source: "https://www.law.go.kr/%EB%B2%95%EB%A0%B9/%EC%A0%84%EB%B6%81%ED%8A%B9%EB%B3%84%EC%9E%90%EC%B9%98%EB%8F%84%EC%84%A4%EC%B9%98%EB%B0%8F%EA%B8%80%EB%A1%9C%EB%B2%8C%EC%83%9D%EB%AA%85%EA%B2%BD%EC%A0%9C%EB%8F%84%EC%8B%9C%EC%A1%B0%EC%84%B1%EC%9D%84%EC%9C%84%ED%95%9C%ED%8A%B9%EB%B3%84%EB%B2%95  # version list: [시행2024. 1. 18.] [법률 제19214호 2023. 1. 17., 제정]; accessed 2026-11-28" }
   - { mark: "전남", name_ko_in_notice: "전라남도", name_en: "South Jeolla Province", iso_3166_2: "KR-46" }
   - { mark: "경북", name_ko_in_notice: "경상북도", name_en: "North Gyeongsang Province", iso_3166_2: "KR-47" }
   - { mark: "경남", name_ko_in_notice: "경상남도", name_en: "South Gyeongsang Province", iso_3166_2: "KR-48" }
@@ -130,7 +132,7 @@ motorcycle_local_names:
     registered from that date carries no geography either. The Annex 13/14/15
     plates survive only under Article 2(2)3 (insufficient mounting space or
     interference with lamps/reflectors).
-  source: "https://www.law.go.kr/DRF/lawService.do?OC=test&target=admrul&ID=2100000256300&type=XML  # Art. 6 main clause; Art. 2(2)3; Annex 13/14/15 titles and drawings (flSeq 158474421/158474427/158474433)"
+  source: "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000256300  # Art. 6 main clause; Art. 2(2)3; Annex 13/14/15 titles and drawings (flSeq 158474421/158474427/158474433)"
 
 # ---------------------------------------------------------------------------
 # THE THIRD PLACE A KOREAN PLATE NAMES AN AUTHORITY: temporary plates.
@@ -143,4 +145,4 @@ motorcycle_local_names:
 temporary_plate_issuer:
   enumerated: false
   rule: "Art. 2(3): 임시운행허가번호판에는 임시운행임을 나타내는 표시 또는 기간, 발행 관청명 등을 별표 제9, 10, 11, 12, 16과 같이 표시한다 — the plate shows the mark/period and the NAME OF THE ISSUING OFFICE, in the form the annex draws."
-  source: "https://www.law.go.kr/DRF/lawService.do?OC=test&target=admrul&ID=2100000256300&type=XML  # Art. 2(3); Annex 9 drawing (flSeq 158474397) '경기도지사'; Annex 10 (flSeq 158474403) '경상남도지사'; Annex 16 (flSeq 158474473) '소공동장'"
+  source: "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000256300  # Art. 2(3); Annex 9 drawing (flSeq 158474397) '경기도지사'; Annex 10 (flSeq 158474403) '경상남도지사'; Annex 16 (flSeq 158474473) '소공동장'"
