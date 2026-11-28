@@ -708,6 +708,53 @@ series:
   # ONE SERIES BACK — the seven-character 520 x 110 mm plate (Annex 2).
   # Still printed in the notice, because Annex 18 (electric) builds on it.
   # =========================================================================
+
+  - id: kr-emergency-2021
+    class: government
+    categories: [car, van, bus, truck, machine]
+    period: { start: 2021 }        # 2021-11-01, 고시 제2021-202호 부칙 제1조
+    period_evidence: enabling-instrument
+    matching: strict
+    format:
+      pattern: "9999999"
+      regex: '\A\d{7}\z'
+      regex_strict: '\A99[89]\d{4}\z'
+      pattern_note: >-
+        Digit skeleton only; the printed mark is 998가1234 or 999가1234 — the
+        Art. 5(1) table's 긴급자동차 row (경찰차, 소방차) is the class code
+        998-999, then a use syllable and four serial digits, on the ordinary
+        eight-character plate. regex_strict is that range.
+      hangul_field:
+        position: 4
+        after_skeleton_digits: 3
+        script: Hangul
+        length: 1
+        values: non_commercial
+        decode: "plates/_decode/kr-use-syllables.yml"
+        note: "The table pairs 998-999 with no use row; police and fire vehicles are government vehicles, which the table files under 비사업용 — 자가용(관용포함). The syllable set is read from that row, not stated for this range."
+    design:
+      plate: { w: 520, h: 110, unit: mm, tolerance_mm: 0.5 }
+      background: { color: "#E4DFD8", finish: retroreflective, hex_basis: cielab-derived, spec_name_ko: "흰색 (film) / 분홍빛 흰색 (paint)", note: "the ordinary non-commercial plate, Annex 2-2 (film) or 2-1 (paint); no emergency-specific colour exists" }
+      foreground: "#393D45"
+      foreground_basis: cielab-derived
+      characters: { height_mm: 85, digit_cell_mm: 50, hangul_cell_mm: 85, note: "film plate values (Annex 2-2); paint plate 83 mm in 55/75 mm cells" }
+      band: { side: left, width_mm: 56.3, band_cell_mm: 65.0, content: "taegeuk + KOR", color: "#0A19FC", hex_basis: cmyk-naive }
+      rear_differs: false
+    region_encoding: none
+    sources:
+      - "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000198225  # 고시 제2021-202호 Art. 5(1) table image flSeq 109183833: 긴급자동차 — 경찰차 / 소방차 — 998~999; 부칙 제1조 in force 2021-11-01; accessed 2026-11-28"
+      - "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000268520  # Art. 5(1) table image flSeq 158473201 (same rows); Art. 1-3(4) excludes 제5조제1항에 따른 긴급자동차 from the EV plate; Art. 2(2)1 lets an emergency vehicle due a large plate use the ordinary size; accessed 2026-11-28"
+      - "https://www.law.go.kr/LSW/flDownload.do?flSeq=150966167  # 제2025-121호 reason statement item 2: '긴급차량이 전기차인 경우 긴급차 앞자리 번호 적용' — an electric police car or fire engine takes 998/999 on the emergency plate, not the blue EV plate; accessed 2026-11-28"
+      - "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156433912  # MOLIT press release 2021-01-27 (KOGL Type 1): '경찰차·소방차 번호판 앞 3자리에 긴급자동차에만 전용으로 사용할 수 있는 고유번호(998～999)'; accessed 2026-11-28"
+    notes: >-
+      Added 2026-11-28. The emergency-vehicle range created with the 2021
+      three-digit reform: police cars and fire engines registered from
+      1 November 2021 carry class code 998 or 999 on the ordinary white
+      plate, so the class code alone identifies them. Earlier emergency
+      vehicles keep the marks they had (고시 제2021-202호 부칙 제2조). Since
+      제2025-121호 an emergency vehicle that is electric takes this range on the
+      emergency plate rather than the blue EV plate. The first wave noted the
+      range under kr-noncommercial-8-heavy-* but recorded no series for it.
   - id: kr-noncommercial-7-long
     class: standard
     categories: [car]
@@ -1626,3 +1673,180 @@ series:
       the aspirates 차·카·타·파·하 that never appear on a car, widened to 28 on
       2023-10-30. period.start 2006 is an upper bound (the 2005-334 gazette
       text lists the annexes), not a start.
+
+  - id: kr-motorcycle-temporary
+    class: temporary
+    categories: [motorcycle]
+    period: { start: 2006 }
+    period_evidence: instrument-in-force-upper-bound
+    matching: strict
+    format:
+      pattern: "99999"
+      regex: '\A\d{5}\z'
+      pattern_note: >-
+        Digit skeleton only; Annex 16 draws three lines — the permit period
+        ('05 9 10-9 19까지), five digits (23567) and the issuing officer's
+        title (소공동장, head of Sogong-dong). No hangul serial element and no
+        임 syllable. The width is as drawn; the notice fixes none.
+      validity_text_field: { position: "line 1", content: "permit start and end, terminated by 까지" }
+    design:
+      plate: { w: 210, h: 115, unit: mm }
+      background: { color: "#F2F2F2", finish: painted, hex_basis: munsell-approximate, munsell: "N9.5", spec_name_ko: "흰색" }
+      foreground: "#282828"
+      foreground_basis: munsell-approximate
+      overprint: { type: diagonal-stripe, color: "#B01A2E", hex_basis: munsell-approximate, munsell: "5R 4/14", width_mm: 3, count: 2, note: "Art. 4(3) applies to every temporary-operation plate" }
+      characters: { date_line_height_mm: 25, digit_height_mm: 50, issuer_height_mm: 18, layout: "12 | 30 | 9 | 30 | 9 | 30 | 9 | 30 | 9 | 30 | 12 = 210" }
+      issuer_text: { present: true, note: "the drawing prints 소공동장 — a 동 head, because motorcycles are reported to the 시장·군수·구청장, not registered with the province" }
+      band: { side: none }
+    region_encoding: none
+    sources:
+      - "https://www.law.go.kr/LSW/flDownload.do?flSeq=159059441  # 제2025-676호 (별표).zip, Annex 16 sheet 152: 이륜자동차 임시운행 허가 번호판 210x115 mm, plain rectangle without holes, three lines, two red diagonals; accessed 2026-11-28"
+      - "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000268520  # Art. 1-3 3, Art. 2(3) (Annex 16), Art. 4(3); accessed 2026-11-28"
+      - "https://www.gwanbo.go.kr/ezpdf/customLayout.jsp?contentId=00000000000000001319036313876000&tocId=00000000000000001319036319074000&isTocOrder=N  # 관보 제16116호, 건설교통부고시 제2005-334호 Art. 2(3) listing Annex 16 — in force by 2006-11-01, the upper bound; read 2026-11-28"
+    notes: >-
+      Added 2026-11-28: the first wave recorded Annex 16 in the size list but
+      no series for it. The motorcycle temporary-operation plate, white with
+      red diagonals, its validity printed on the face.
+
+  # =========================================================================
+  # CONSTRUCTION MACHINERY (건설기계) — a separate statute: 「건설기계관리법」
+  # 제8조 and 시행규칙 제13조 / 별표 2, not the MOLIT plate notice.
+  # =========================================================================
+  - id: kr-construction-machinery-2022
+    class: standard
+    categories: [machine]
+    period: { start: 2022 }        # 2022-11-26, 국토교통부령 제1125호 부칙 제1조 단서
+    period_evidence: enabling-instrument
+    matching: strict
+    format:
+      pattern: "0999999"
+      regex: '\A0\d{6}\z'
+      regex_strict: '\A0(?:0[1-9]|1\d|2[0-7])\d{4}\z'
+      pattern_note: >-
+        Digit skeleton only; the printed mark is 012가 4568 — 별표 2: "“0”은
+        건설기계, “12”는 기종번호, “가 4568”은 일련번호". A literal 0 (construction
+        machinery), a two-digit machine-type number 01-27, then a serial made
+        of one hangul syllable and four digits. The leading 0 is what keeps a
+        construction-machine number apart from every car class code (01-999
+        never starts 0 with three digits). USE is in the number range, not in
+        the syllable: 관용 0001-0999, 자가용 1000-5999, 대여사업용 6000-9999,
+        each range run through 가0001… then 나0001… in ascending order.
+      hangul_field:
+        position: 4
+        after_skeleton_digits: 3
+        script: Hangul
+        length: 1
+        values: construction_machinery_serial
+        decode: "plates/_decode/kr-use-syllables.yml"
+        role: "serial (not use)"
+      machine_types:
+        - { code: "01", ko: "불도저" }
+        - { code: "02", ko: "굴착기" }
+        - { code: "03", ko: "로더" }
+        - { code: "04", ko: "지게차" }
+        - { code: "05", ko: "스크레이퍼" }
+        - { code: "06", ko: "덤프트럭" }
+        - { code: "07", ko: "기중기" }
+        - { code: "08", ko: "모터그레이더" }
+        - { code: "09", ko: "롤러" }
+        - { code: "10", ko: "노상안정기" }
+        - { code: "11", ko: "콘크리트뱃칭플랜트" }
+        - { code: "12", ko: "콘크리트피니셔" }
+        - { code: "13", ko: "콘크리트살포기" }
+        - { code: "14", ko: "콘크리트믹서트럭" }
+        - { code: "15", ko: "콘크리트펌프" }
+        - { code: "16", ko: "아스팔트믹싱플랜트" }
+        - { code: "17", ko: "아스팔트피니셔" }
+        - { code: "18", ko: "아스팔트살포기" }
+        - { code: "19", ko: "골재살포기" }
+        - { code: "20", ko: "쇄석기" }
+        - { code: "21", ko: "공기압축기" }
+        - { code: "22", ko: "천공기" }
+        - { code: "23", ko: "항타 및 항발기" }
+        - { code: "24", ko: "자갈채취기" }
+        - { code: "25", ko: "준설선" }
+        - { code: "26", ko: "특수건설기계" }
+        - { code: "27", ko: "타워크레인" }
+      use_by_number: { 관용: "0001-0999", 자가용: "1000-5999", 대여사업용: "6000-9999" }
+    design:
+      plate: { w: 520, h: 110, unit: mm, thickness_mm: 1, material: "알루미늄 제판 (KS D6701 A1050P \"0\")" }
+      background: { color: "#E4DFD8", finish: painted, hex_basis: cielab-derived, spec_name_ko: "흰색", spec: "CIE L* 89.10 a* 0.58 b* 3.95, ΔE*ab ≤ 3 — the same coordinates the car notice calls 분홍빛 흰색" }
+      foreground: "#393D45"
+      foreground_basis: cielab-derived
+      foreground_spec: "검은색, CIE L* 25.70 a* 0.10 b* -5.48"
+      embossing_mm: 1.5
+      band: { side: none }
+      rear_differs: false
+    variants:
+      - use: 대여사업용
+        background: { color: "#D06E43", hex_basis: cielab-derived, spec_name_ko: "주황색", spec: "CIE L* 57.18 a* 35.06 b* 41.13" }
+        note: "rental machines: orange ground, black characters; numbers 6000-9999"
+    region_encoding: none
+    seal_note: "The construction-machinery plate seal outlived the car seal by a year: 법률 제21408호 (2026-02-27) struck '및 봉인' from 건설기계관리법 제8조 with effect on promulgation, and 국토교통부령 제1564호 deleted 시행규칙 제13조③3 and 별표 3 the same day."
+    sources:
+      - "https://www.law.go.kr/LSW/flDownload.do?flSeq=171342327  # 건설기계관리법 시행규칙 별표 2 <개정 2022. 5. 25.> (PDF, 14 pp.): 1. 규격 520×110×1, specimen 012가 4568; 2. colours with CIELAB table; 1.5 mm embossing; 3. 기종번호 01-27; 4. 일련번호 (35 syllables, number ranges by use, ascending order); 5. glyph drawings; accessed 2026-11-28"
+      - "https://www.law.go.kr/%EB%B2%95%EB%A0%B9/%EA%B1%B4%EC%84%A4%EA%B8%B0%EA%B3%84%EA%B4%80%EB%A6%AC%EB%B2%95%EC%8B%9C%ED%96%89%EA%B7%9C%EC%B9%99  # 시행규칙 제13조 (용도ㆍ기종 및 등록번호; 압형; 별표 2, 2의2, 3의2) in force 2026-11-09; accessed 2026-11-28"
+      - "https://www.law.go.kr/LSW/lsInfoP.do?lsiSeq=242679&efYd=20221126  # 국토교통부령 제1125호 (2022-05-25) 부칙 제1조 단서 ('별표 1, 별표 2 … 공포 후 6개월이 경과한 날부터 시행' = 2022-11-26), 부칙 제7조 (old plates stay lawful; owners may switch); accessed 2026-11-28"
+    notes: >-
+      Added 2026-11-28. The national construction-machinery plate: from
+      26 November 2022 a construction machine registers without a region mark,
+      on a car-sized 520 x 110 mm plate, with a leading 0 that no car code
+      can produce. Plates of the regional system (kr-construction-machinery-
+      regional) remain lawful and may be swapped on request.
+
+  - id: kr-construction-machinery-regional
+    class: standard
+    categories: [machine]
+    period: { start: 1976, end: 2022 }   # 1976-04-09 (건설부령 제170호) to 2022-11-25
+    period_evidence: instrument-dated-both-ends
+    matching: strict
+    format:
+      pattern: "999999"
+      regex: '\A\d{6}\z'
+      pattern_note: >-
+        Digit skeleton only. The plate showed the registering authority's mark
+        (서울, 부산 …), a two-digit machine-type number and a four-digit
+        number — engraved form "서울-01-9001" (1976 별표 5) — with use carried
+        by colour and by number range (자가용 1001-4999, 영업용 5001-8999, 관용
+        9001-9999). From 1987-01-16 a hangul syllable was inserted after the
+        type number once a range was used up ("기종별 기호표시 다음에 가,
+        나, 다……순으로 … (예 : 02가5001)"), so the syllable is optional.
+      hangul_field:
+        position: 3
+        after_skeleton_digits: 2
+        script: Hangul
+        length: 1
+        optional: true
+        from: "1987-01-16"
+        note: "overflow syllable in 가 나 다 order; not a use code"
+      authority_mark_field:
+        position: 1
+        script: Hangul
+        length: 2
+        decode: "plates/_decode/kr-authority-marks.yml"
+        decode_section: construction_machinery
+    design:
+      plate: { w: 400, h: 220, unit: mm, note: "2010 figures: 400 x 220 for most machines, 600 x 280 for dump trucks, concrete mixer trucks, concrete pumps and tower cranes; sizes before 2010 are '[그림 생략]' in the archive; from 2019 a 520 x 110 front plate with the region mark ('서울 06바 3108') was allowed where safety equipment blocks the large plate" }
+      background: { color: "#2E7D4F", hex_basis: unsourced, spec_name_ko: "녹색 (자가용)", note: "colours by use, named only: 자가용 녹색판에 백색문자, 영업용 청색판에 백색문자 (to 1994) / 주황색판에 흰색문자 (1994-03-24 on), 관용 백색판에 흑색문자; no colour coordinates were printed before 2022, so every hex here is a placeholder" }
+      foreground: "#FFFFFF"
+      foreground_basis: statutory-description
+      embossing_mm: 1.5
+      band: { side: none }
+    variants:
+      - { use: 영업용, background: "청색 until 1994-03-23, 주황색 from 1994-03-24 (건설부령 제550호)", foreground: "백색/흰색" }
+      - { use: 관용, background: "백색", foreground: "흑색" }
+    region_encoding: "plates/_decode/kr-authority-marks.yml"
+    sources:
+      - "https://www.law.go.kr/LSW/lsInfoP.do?lsiSeq=35823  # 중기관리법시행규칙 (건설부령 제170호, 1976-04-09) 제13조 ('등록관청ㆍ용도ㆍ차종 및 등록번호를 표시'), 별표 3 (colours, 1.5 mm, number ranges, 11 region marks), 별표 5 (서울-01-9001); accessed 2026-11-28"
+      - "https://www.law.go.kr/LSW/lsInfoP.do?lsiSeq=35827  # 건설부령 제414호 (1987-01-16) 별표 3: the overflow syllable '(예 : 02가5001)'; accessed 2026-11-28"
+      - "https://www.law.go.kr/LSW/lsInfoP.do?lsiSeq=35830  # 건설기계관리법시행규칙 전부개정 (건설부령 제550호, 1994-03-24) 별표 2: '영업용 주황색판에 흰색문자'; accessed 2026-11-28"
+      - "https://www.law.go.kr/LSW/lsInfoP.do?lsiSeq=106751  # 2010-07-20 version, 별표 2 with embedded figures (600 x 280, 400 x 220); accessed 2026-11-28"
+      - "https://www.law.go.kr/LSW/lsInfoP.do?lsiSeq=242679&efYd=20221126  # 국토교통부령 제1125호: 제13조① drops 등록관청 from 2022-11-26 — the period.end; 부칙 제7조 keeps old plates lawful; accessed 2026-11-28"
+    notes: >-
+      Added 2026-11-28. The region-marked construction-machinery plate, 1976
+      to 2022 — the place Korean regional marks survived longest outside the
+      yellow commercial plates. The serial width of the type number and the
+      four-digit number is fixed by the rule (two and four digits), so this is
+      matchable; the overflow syllable is optional and dated. Read via the
+      Rule's version history on law.go.kr (sub-agent transcription, key
+      quotes spot-checked); see the dossier.
