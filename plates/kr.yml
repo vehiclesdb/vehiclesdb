@@ -364,9 +364,34 @@ common:
   authority_mark:
     note: >-
       The hangul place-name, present ONLY on transport-business plates
-      (and pre-2026 motorcycles, and temporary plates in officer-title form):
+      (and Annex 13-15 motorcycle plates, temporary plates in officer-title
+      form, and construction-machinery plates until 2022-11-26):
       plates/_decode/kr-authority-marks.yml
     source: "plates/_decode/kr-authority-marks.yml  # Art. 6 and its proviso"
+  native_input:
+    note: >-
+      WHAT A MATCHER NEEDS TO ACCEPT A PLATE TYPED IN HANGUL (documented
+      2026-11-28, not implemented). Every regex in this file is the DIGIT
+      SKELETON, so "12가 3456" or "123가4568" as typed matches nothing until a
+      consumer removes the hangul. The data already carries what a native
+      matcher needs, per series: `format.hangul_field.position` (1-indexed over
+      the printed mark's fields, an authority mark or a local name counting as
+      ONE position), `after_skeleton_digits` (how many skeleton digits
+      precede it), `length` (1 syllable; 2 for the diplomatic word), `values`
+      (the named set in plates/_decode/kr-use-syllables.yml that validates
+      it: non_commercial, rental, commercial_general, diplomatic,
+      motorcycle_legacy, construction_machinery_serial) or `fixed_value`
+      (임), and `optional` where the syllable may be absent; plus
+      `authority_mark_field` / `local_name_field` (leading two-syllable mark,
+      decoded by plates/_decode/kr-authority-marks.yml) on commercial,
+      regional, Annex 13-15 motorcycle and pre-2022 construction plates. A
+      native matcher would: strip a leading authority mark found in that
+      table (and, on motorcycles, the 시·군·구 name, which is open-ended), take
+      the hangul at `position`, check it against `values`, delete it, and
+      match the remaining digits against `regex`. The serial alphabet would
+      have to admit Hangul (PRD-PLATES §2.6, as ru.yml does for Cyrillic) for
+      the regexes themselves to carry it; that is a schema decision, not
+      made here.
   separator_finding:
     note: >-
       NO KOREAN REGISTRATION PLATE PRINTS A SEPARATOR GLYPH, with exactly one
@@ -1276,6 +1301,7 @@ series:
         carried in hangul_field, not in the pattern.
       hangul_field:
         position: 1
+        after_skeleton_digits: 0
         script: Hangul
         length: 2
         cell_width_mm: 61
@@ -1336,7 +1362,7 @@ series:
       pattern: "999-999"
       regex: '\A\d{3}-\d{3}\z'
       pattern_note: "Two-line plate: line 1 is the hangul word spread across the width (외    교), line 2 is 321-678 with a drawn hyphen."
-      hangul_field: { position: 1, script: Hangul, length: 2, line: 1, values: diplomatic, decode: "plates/_decode/kr-use-syllables.yml" }
+      hangul_field: { position: 1, after_skeleton_digits: 0, script: Hangul, length: 2, line: 1, values: diplomatic, decode: "plates/_decode/kr-use-syllables.yml" }
     design:
       plate: { w: 335, h: 155, unit: mm, tolerance_mm: 0.5 }
       background: { color: "#1E2B57", finish: painted, hex_basis: munsell-approximate, munsell: "7.5PB 2/8", spec_name_ko: "감청색" }
@@ -1375,6 +1401,7 @@ series:
         other value.
       hangul_field:
         position: 1
+        after_skeleton_digits: 0
         script: Hangul
         length: 1
         cell_width_mm: 150
@@ -1419,7 +1446,7 @@ series:
       pattern: "99999"
       regex: '\A\d{5}\z'
       pattern_note: "Digit skeleton only; printed mark 임01234 on a 335x155 mm plate."
-      hangul_field: { position: 1, script: Hangul, length: 1, fixed_value: "임" }
+      hangul_field: { position: 1, after_skeleton_digits: 0, script: Hangul, length: 1, fixed_value: "임" }
     design:
       plate: { w: 335, h: 155, unit: mm, tolerance_mm: 0.5 }
       background: { color: "#F2F2F2", finish: painted, hex_basis: munsell-approximate, munsell: "N9.5", spec_name_ko: "흰색" }
@@ -1452,7 +1479,7 @@ series:
       pattern: "9999"
       regex: '\A\d{4}\z'
       pattern_note: "Digit skeleton only; printed mark 임 1234 — the fixed syllable 임 over the issuing officer's title in a 150 mm cell, an empty 55 mm cell, then four digits (제2023-954호 Annex 10)."
-      hangul_field: { position: 1, script: Hangul, length: 1, fixed_value: "임" }
+      hangul_field: { position: 1, after_skeleton_digits: 0, script: Hangul, length: 1, fixed_value: "임" }
     design:
       plate: { w: 520, h: 110, unit: mm, tolerance_mm: 0.5 }
       background: { color: "#F2F2F2", finish: painted, hex_basis: munsell-approximate, munsell: "N9.5", spec_name_ko: "흰색" }
@@ -1483,7 +1510,7 @@ series:
       pattern: "9999"
       regex: '\A\d{4}\z'
       pattern_note: "Digit skeleton only; printed mark 임0123 on a 335 x 155 mm plate, issuer 경기도지사 below (제2023-954호 Annex 9)."
-      hangul_field: { position: 1, script: Hangul, length: 1, fixed_value: "임" }
+      hangul_field: { position: 1, after_skeleton_digits: 0, script: Hangul, length: 1, fixed_value: "임" }
     design:
       plate: { w: 335, h: 155, unit: mm, tolerance_mm: 0.5 }
       background: { color: "#F2F2F2", finish: painted, hex_basis: munsell-approximate, munsell: "N9.5", spec_name_ko: "흰색" }
@@ -1628,6 +1655,7 @@ series:
         survive into the pattern.
       hangul_field:
         position: 3
+        after_skeleton_digits: 0
         script: Hangul
         length: 1
         cell_width_mm: 40
@@ -1817,6 +1845,7 @@ series:
         script: Hangul
         length: 1
         optional: true
+        values: unenumerated
         from: "1987-01-16"
         note: "overflow syllable in 가 나 다 order; not a use code"
       authority_mark_field:
