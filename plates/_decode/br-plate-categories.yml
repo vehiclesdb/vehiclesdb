@@ -1,0 +1,111 @@
+# plates/_decode/br-plate-categories.yml — Brazilian plate categories and their
+# colours, per instrument, 1968-2022.
+#
+# VERIFIED 2026-11-28 (PRD-PLATES § 5.3). Every row is copied from the colour
+# table of the instrument named in its block; the tables were read in full
+# (Res. 969/2022, 231/2007, 241/2007, 45/98, 56/98, 835/97 from text layers; the
+# 1968 Anexo III from its page image).
+#
+# HOW TO READ IT. Until 2018 the category was told by the GROUND colour (grey
+# private, red hire, white official …). On the Mercosul plate the ground is
+# always white and the CATEGORY IS THE CHARACTER COLOUR (Res. 969/2022 Anexo I
+# 1.4 and Tabela III). A decoder therefore needs the era first: a plate with red
+# characters on white is a 2018+ hire or driving-school car, and a 1968-2018
+# driving-school car; a red ground is always pre-2018 hire.
+#
+# Hexes are not here on purpose: no Brazilian instrument gives sRGB. The current
+# instrument names Pantone (characters) and CIE boxes (film); the old one named
+# RAL (painted plates) and CIE boxes (film). plates/br.yml carries the nominal
+# renderings per series, each with its `hex_basis`.
+jurisdiction: br
+topic: plate-categories
+sources:
+  - "https://www.gov.br/transportes/pt-br/assuntos/transito/conteudo-contran/resolucoes/resolucao9692022anexos.pdf  # Res. 969/2022 Anexo I 1.4, 2.3.3 Tabela III, Tabela VI; accessed 2026-11-28"
+  - "https://www.gov.br/transportes/pt-br/assuntos/transito/conteudo-contran/resolucoes/cons231.pdf  # Res. 231/2007 consolidated, Anexo 5.1 and item 11 (bytes at …/@@download/file); accessed 2026-11-28"
+  - "https://www.gov.br/transportes/pt-br/assuntos/transito/conteudo-contran/resolucoes/resolucao045_98.zip  # Res. 45/98 Anexo items 5 and 11; accessed 2026-11-28"
+  - "https://www.gov.br/transportes/pt-br/assuntos/transito/conteudo-contran/resolucoes/cons056.pdf  # Res. 56/98 art. 4 (collector plates); accessed 2026-11-28"
+  - "https://www.gov.br/transportes/pt-br/assuntos/transito/conteudo-contran/resolucoes/res_ant_1998_new.zip  # R835-97 (diplomatic), R756-91 (public entities); accessed 2026-11-28"
+  - "https://www.planalto.gov.br/ccivil_03/decreto/1950-1969/anexo/and62127-68.pdf  # Decreto 62.127/1968 Anexo III colour table (page image); accessed 2026-11-28"
+eras:
+  - era: mercosul
+    instrument: "Resolução CONTRAN nº 969/2022, Anexo I Tabela III (character colour) and Tabela VI (colour of the 'MERCOSUR BRASIL MERCOSUL' inscriptions)"
+    in_force: { from: "2022-07-01" }
+    lineage: "Same rows in Res. 780/2019 and Res. 729/2018; the national-only collector row is new in 2022 (Res. 887/2021 → Deliberação 260/2022 → 969/2022)"
+    ground: "white retroreflective film (black, non-retroreflective, for the national-only collector plate)"
+    evidence: instrument
+    rows:
+      - { category: "Particular", characters: "Preta", standard: "-", inscriptions: "Pantone 447C", class: standard }
+      - { category: "Comercial (Aluguel e Aprendizagem)", characters: "Vermelha", standard: "Pantone Fórmula Sólido Brilhante 186C", inscriptions: "Pantone 187C", class: taxi, note: "hire vehicles AND driving-school vehicles" }
+      - { category: "Oficial e Representação", characters: "Azul", standard: "Sólido Brilhante 286C", inscriptions: "Pantone 288C", class: government }
+      - { category: "Diplomático/Consular (Missão Diplomática, Corpo Consular, Corpo Diplomático, Organismo Consular e/ou Internacional e Acordo Cooperação Internacional)", characters: "Dourada", standard: "Pantone Fórmula Sólido Brilhante 130C", inscriptions: "Pantone 131C", class: diplomatic }
+      - { category: "Especiais (Experiência / Fabricantes de veículos, peças e implementos)", characters: "Verde", standard: "Pantone Fórmula Sólido Brilhante 341C", inscriptions: "Pantone 342C", class: dealer }
+      - { category: "Coleção (uso no âmbito do Mercosul)", characters: "Cinza Prata", standard: "Swop Pantone Grey", inscriptions: "Pantone Warm Grey 11C", class: historic }
+      - { category: "Coleção (uso restrito em território nacional)", characters: "Branco", standard: "-", inscriptions: "none (Anexo I 2.2.3)", class: historic, note: "black ground; originals only (Res. 969/2022 art. 2 § 5; Res. 957/2022 art. 2 § 4 I)" }
+  - era: pnu-2007
+    instrument: "Resolução CONTRAN nº 231/2007, Anexo item 5.1 'Cores' (ground and characters of plate AND tarjeta)"
+    in_force: { from: "2008-01-01", to: "2022-06-30" }
+    evidence: instrument
+    rows:
+      - { category: "Particular", ground: "Cinza", characters: "Preto", class: standard }
+      - { category: "Aluguel", ground: "Vermelho", characters: "Branco", class: taxi }
+      - { category: "Experiência/Fabricante", ground: "Verde", characters: "Branco", class: dealer }
+      - { category: "Aprendizagem", ground: "Branco", characters: "Vermelho", class: dealer, note: "driving schools; the dataset has no driving-school class, `dealer` follows br.yml's existing usage" }
+      - { category: "Coleção", ground: "Preto", characters: "Cinza", class: historic }
+      - { category: "Oficial", ground: "Branco", characters: "Preto", class: government }
+      - { category: "Missão Diplomática", ground: "Azul", characters: "Branco", class: diplomatic }
+      - { category: "Corpo Consular", ground: "Azul", characters: "Branco", class: consular }
+      - { category: "Organismo Internacional", ground: "Azul", characters: "Branco", class: diplomatic }
+      - { category: "Corpo Diplomático", ground: "Azul", characters: "Branco", class: diplomatic }
+      - { category: "Organismo Consular/Internacional", ground: "Azul", characters: "Branco", class: diplomatic }
+      - { category: "Acordo Cooperação Internacional", ground: "Azul", characters: "Branco", class: diplomatic }
+      - { category: "Representação", ground: "Preto", characters: "Dourado", class: government }
+    ral: >-
+      Item 11 "Codificação das Cores" (original 231/2007 and 241/2007, headed "para
+      placas pintadas" in 241): CINZA 7001, VERMELHO 3000, VERDE 6016, BRANCA 9010,
+      AZUL 5019, PRETA 9011. Res. 372/2011 cut item 11 to "Codificação das cores dos
+      caracteres alfa-numéricos": BRANCA 9010, PRETA 9011.
+  - era: pnu-1998
+    instrument: "Resolução CONTRAN nº 45/1998, Anexo item 5 (plate and tarjeta)"
+    in_force: { from: "1998-05-22", to: "2007-12-31" }
+    evidence: instrument
+    rows:
+      - { category: "Particular", ground: "Cinza", characters: "Preto", class: standard }
+      - { category: "Aluguel", ground: "Vermelho", characters: "Branco", class: taxi }
+      - { category: "Experiência", ground: "Verde", characters: "Branco", class: dealer }
+      - { category: "Aprendizagem", ground: "Branco", characters: "Vermelho", class: dealer }
+      - { category: "Fabricante", ground: "Azul", characters: "Branco", class: dealer, note: "BLUE, not green: merged into the green 'Experiência/Fabricante' row only by Res. 231/2007" }
+    related:
+      - { category: "Coleção", ground: "Preto", characters: "Cinza", instrument: "Res. CONTRAN 56/1998 art. 4: 'As cores das placas de que trata o artigo anterior serão em fundo preto e caracteres cinza.'", class: historic }
+      - { category: "Diplomatic (CMD, CD, CC, OI, ADM, CI on the tarjeta)", ground: "Azul", characters: "Branco", instrument: "Res. CONTRAN 835/1997 art. 1 § 2 (from 30 May 1997)", class: diplomatic }
+      - { category: "Oficial", ground: "Branco", characters: "Preto", instrument: "carried into 45/98 by art. 1 § 2 (tarjeta content); the colour row is not in 45/98's table as read — the white/black pair is 231/2007's and 1968's", class: government, evidence: inferred-from-adjacent-instruments }
+    ral: "Item 11: CINZA 7001, VERMELHO 3000, VERDE 6016, BRANCA 9010, AZUL 5019 (and PRETA 9011)"
+  - era: pnu-1991
+    instrument: "Resolução CONTRAN nº 754/1991, Anexo 'CORES'"
+    in_force: { from: "1991-06-10", to: "1998-05-21" }
+    evidence: not-read
+    note: >-
+      The colour table of 754/91's annex is an image that did not survive in the
+      SENATRAN archive copy (the heading "CORES:" is followed by nothing). Its
+      art. 2 parágrafo único keeps the "características, os caracteres e as cores"
+      of the plates of Regulamento arts. 95-96 (authorities, diplomatic). Res.
+      756/1991 decides only WHO is official: autarchies and public foundations
+      take official plates; public companies and mixed-capital companies take
+      private plates.
+  - era: two-letter-and-1968
+    instrument: "Decreto nº 62.127/1968 (Regulamento do Código Nacional de Trânsito), Anexo III table 'PLACAS' (page image)"
+    in_force: { from: "1968-01-16" }
+    caveat: "Decreto 66.199/1970 art. 2 replaced Anexo III; the replacement was not obtained. The yellow private plate is independently confirmed for the plates replaced from 1990 ('antigas placas amarelas', Governo do Paraná)."
+    evidence: instrument
+    rows:
+      - { category: "Particular", ground: "Amarelo", characters: "Preta", class: standard }
+      - { category: "Aluguel", ground: "Vermelha", characters: "Branca", class: taxi }
+      - { category: "Oficial", ground: "Branca", characters: "Preta", class: government }
+      - { category: "Experiência", ground: "Verde", characters: "Branca", class: dealer }
+      - { category: "Aprendizagem", ground: "Branca", characters: "Vermelha", class: dealer }
+      - { category: "Fabricante", ground: "Azul", characters: "Branca", class: dealer }
+    size: "all rows 'Retangular', '0,40m x 0,16m'"
+plates_without_combination:
+  note: "see plates/br.yml special_plates"
+  rows:
+    - { category: "Presidente, Vice-Presidente and the other CTB art. 115 § 2 authorities", design: "green and yellow of the national flag", instrument: "CTB art. 115 § 2" }
+    - { category: "Representação (CTB art. 115 § 3)", design: "bronze, black ground, gold letters in relief, 350 x 160 mm, coat of arms", instrument: "Res. 969/2022 arts. 26-30, Anexo I Figuras 9-10" }
