@@ -1,0 +1,61 @@
+# plates/_decode/br-licensing-calendar.yml — the federal limits on the annual
+# licensing deadline by the plate's final digit ("placa final N vence quando").
+#
+# VERIFIED 2026-11-28 (PRD-PLATES § 5.3). Read in full: Resolução CONTRAN nº 110,
+# de 24 de fevereiro de 2000 (SENATRAN copy, Word file).
+#
+# WHAT THIS TABLE IS, AND IS NOT. The federal rule fixes only the LATEST month by
+# which each final digit's licensing must be renewed. Each state Detran sets its
+# own calendar inside those limits, usually different every year, and often with
+# earlier months; those state calendars are deliberately NOT modelled here. The
+# federal limits matter for one more reason: art. 2 makes them the deadlines that
+# police outside the vehicle's home state enforce.
+#
+# "Final digit": Res. 110/2000 says "algarismo final da placa de identificação".
+# Both plate systems end in a digit: the old plate is LLL-NNNN and the Mercosul
+# plate LLLNLNN (Res. 969/2022 Anexo I 1.2), so the last character is always a
+# digit and a converted plate keeps its final digit (only the fifth character
+# changes, see br-mercosul-conversion.yml).
+jurisdiction: br
+topic: licensing-calendar
+instrument:
+  citation: "Resolução CONTRAN nº 110, de 24 de fevereiro de 2000 — 'Fixa o calendário para renovação do Licenciamento Anual de Veículos e revoga a Resolução CONTRAN nº 95/99'"
+  read: "in full"
+  status: >-
+    In force as far as checked: not in Res. 969/2022's revocation list; no revoking
+    or amending act among CONTRAN resolutions 960-1033 (2022-2026); Res. CONTRAN
+    805/2020 arts. 14-15 cite it as the operative rule. Resolutions 2020-2021 other
+    than 805 were not scanned.
+  art_1: >-
+    "Os órgãos executivos de trânsito dos Estados e do Distrito Federal
+    estabelecerão prazos para renovação do Licenciamento Anual dos Veículos
+    registrados sob sua circunscrição, de acordo com o algarismo final da placa de
+    identificação, respeitados os limites fixados na tabela a seguir:"
+  art_2: >-
+    "As autoridades, órgãos, instituições e agentes de fiscalização de trânsito e
+    rodoviário em todo o território nacional, para efeito de autuação e aplicação
+    de penalidades, quando o veículo se encontrar fora da unidade da federação em
+    que estiver registrado, deverão adotar os prazos estabelecidos nesta
+    Resolução."
+sources:
+  - "https://www.gov.br/transportes/pt-br/assuntos/transito/conteudo-contran/resolucoes/resolucao110_00.doc  # Res. 110/2000 arts. 1-3 (bytes at …/@@download/file); accessed 2026-11-28"
+  - "https://www.gov.br/transportes/pt-br/assuntos/transito/conteudo-contran/resolucoes/resolucao8052020.pdf  # Res. 805/2020 arts. 14-15 citing Res. 110/2000 as in force; accessed 2026-11-28"
+period: { start: 2000 }
+period_evidence: enabling-instrument
+rows:
+  - { final_digits: ["1", "2"], latest_month: 9, latest_month_pt: "Até setembro", evidence: instrument }
+  - { final_digits: ["3", "4", "5"], latest_month: 10, latest_month_pt: "Até outubro", evidence: instrument }
+  - { final_digits: ["6", "7", "8"], latest_month: 11, latest_month_pt: "Até novembro", evidence: instrument }
+  - { final_digits: ["9", "0"], latest_month: 12, latest_month_pt: "Até dezembro", evidence: instrument }
+history:
+  - instrument: "Resolução CONTRAN nº 95, de 14 de julho de 1999 (in force 1 January 2000; revoked by Res. 110/2000 art. 3)"
+    read: "in full"
+    rows: "1 e 2 até maio; 3 e 4 até julho; 5 e 6 até agosto; 7 e 8 até setembro; 9 e 0 até novembro — a single national calendar, not limits"
+    source: "https://www.gov.br/transportes/pt-br/assuntos/transito/conteudo-contran/resolucoes/resolucao095_99.doc  # accessed 2026-11-28"
+  - instrument: "Resolução CONTRAN nº 781, de 7 de junho de 1994 ('Fixa o calendário de Licenciamento Anual de veículos para todo o território nacional'; revoked by Res. 95/99)"
+    read: "title only"
+    source: "https://www.gov.br/transportes/pt-br/assuntos/transito/conteudo-contran/resolucoes/res_ant_1998_new.zip  # R781-94; accessed 2026-11-28"
+not_modelled: >-
+  State calendars (each Detran's own months, discounts and instalments), the 2020
+  pandemic extensions of Res. 805/2020, and diplomatic vehicles' licensing, which
+  Res. 969/2022 art. 34 conditions on the Ministry of Foreign Affairs.

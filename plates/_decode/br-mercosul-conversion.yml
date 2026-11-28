@@ -1,0 +1,85 @@
+# plates/_decode/br-mercosul-conversion.yml — the Brazilian PNU → PIV
+# (old grey plate → Mercosul plate) character conversion.
+#
+# VERIFIED 2026-11-28 (PRD-PLATES § 5.3) against the instrument in force,
+# Resolução CONTRAN nº 969/2022, Anexo II, read in full from the SENATRAN PDF,
+# and against the instrument that first published the table, Resolução CONTRAN
+# nº 741/2018, Anexo III (see `history`).
+#
+# THE RULE IN ONE LINE: only the FIFTH character changes (the "antepenúltimo
+# caractere", i.e. the second of the four digits); digit d becomes the letter
+# at alphabet position d (0 → A … 9 → J). Every other character is kept.
+#   old  A B C 1 2 3 4      (PNU, "AAA-1111")
+#   new  A B C 1 C 3 4      (PIV, LLLNLNN)
+# Inverse: replace the fifth character, a letter A-J, with (letter − 'A').
+#
+# The conversion is a DERIVATION, not an allocation: the vehicle keeps its
+# registration, the old combination stays in the record as "placa anterior"
+# and both remain queryable (Res. 969/2022 art. 2 § 4; Anexo II item 2).
+#
+# WHAT THIS TABLE DOES NOT LICENSE: reading every A-J fifth character as a
+# converted plate. Res. 741/2018 Anexo III item 3 put EVERY transition-period
+# plate on A-J; Res. 969/2022 Anexo II item 2 reserves A-J "apenas para a
+# conversão" but enacts no range for native allocations. See plates/br.yml,
+# `common.fifth_character_rule`, and the dossier.
+jurisdiction: br
+topic: mercosul-conversion
+position: 5            # 1-based character position that changes
+position_name: "antepenúltimo caractere (Anexo II item 1); 'segundo caractere numérico da PNU' (art. 2 § 4)"
+instrument:
+  citation: "Resolução CONTRAN nº 969, de 20 de junho de 2022, Anexo II — 'TABELA DE CONVERSÃO DOS CARACTERES ALFANUMÉRICOS DA PIV'; in force 1 July 2022"
+  read: "in full (SENATRAN PDF text layer, compared with the page image)"
+  item_1: >-
+    "No caso de substituição da PNU pelo novo modelo de PIV de que trata esta
+    Resolução, será adotada a seguinte tabela equiparativa, para substituição do
+    antepenúltimo caractere, de número para letra, a fim de que haja uma relação
+    direta entre a antiga e a nova placa:"
+  example: "\"Ex.: A placa anterior ABC1234 será substituída pela nova placa com o padrão alfanumérico ABC1C34.\""
+  item_2: >-
+    "A faixa de letras de \"A\" a \"J\" será utilizada apenas para a conversão da
+    PNU para o novo sistema de PIV constante desta Resolução, de forma a permitir
+    a convivência entre ambos os modelos e possibilitar a consulta por ambos os
+    critérios de placas."
+  art_2_par_4: >-
+    "Caso os proprietários de veículos que estejam em circulação identificados
+    pela PNU desejem adotar voluntariamente o modelo de PIV previsto nesta
+    Resolução, haverá a substituição automática do segundo caractere numérico da
+    PNU, conforme padrão previsto no Anexo II."
+sources:
+  - "https://www.gov.br/transportes/pt-br/assuntos/transito/conteudo-contran/resolucoes/resolucao9692022anexos.pdf  # Anexo II items 1-2 and the ten-row table (bytes served at …/@@display-file/file); accessed 2026-11-28"
+  - "https://www.gov.br/transportes/pt-br/assuntos/transito/conteudo-contran/resolucoes/resolucao9692022.pdf  # art. 2 §§ 3-4; accessed 2026-11-28"
+period: { start: 2018 }
+period_evidence: enabling-instrument
+period_note: >-
+  The table first appears in Res. CONTRAN 741/2018 (17 September 2018), Anexo III
+  item 4, and was re-enacted unchanged by Res. 780/2019 Anexo II and Res.
+  969/2022 Anexo II. See `history`.
+rows:
+  - { old_digit: "0", new_letter: "A", evidence: instrument }
+  - { old_digit: "1", new_letter: "B", evidence: instrument }
+  - { old_digit: "2", new_letter: "C", evidence: instrument }
+  - { old_digit: "3", new_letter: "D", evidence: instrument }
+  - { old_digit: "4", new_letter: "E", evidence: instrument }
+  - { old_digit: "5", new_letter: "F", evidence: instrument }
+  - { old_digit: "6", new_letter: "G", evidence: instrument }
+  - { old_digit: "7", new_letter: "H", evidence: instrument }
+  - { old_digit: "8", new_letter: "I", evidence: instrument }
+  - { old_digit: "9", new_letter: "J", evidence: instrument }
+worked_examples:
+  - { pnu: "ABC-1234", piv: "ABC1C34", source: "Res. 969/2022 Anexo II item 1 (and Res. 741/2018 Anexo III item 4.1)" }
+history:
+  - instrument: "Resolução CONTRAN nº 741, de 17 de setembro de 2018, Anexo (inserting Anexo III, 'REGRA DE TRANSIÇÃO PARA EMPLACAMENTOS', into Res. 729/2018)"
+    read: "in full (gov.br PDF, text layer)"
+    holds: >-
+      Item 1 "A placa MERCOSUL terá a seguinte disposição: LLLNLNN, onde L é letra e
+      N é número."; item 3 "Durante todo o período de transição será utilizada apenas
+      a faixa de letras de \"A\" a \"J\" para o antepenúltimo caractere, de forma a
+      permitir a conversão dos emplacamentos e a convivência entre ambos os
+      modelos."; item 4 the same ten rows; item 4.1 "um veículo com a placa ABC1234
+      tem equivalência no Padrão Mercosul de ABC1C34."
+    source: "https://www.gov.br/transportes/pt-br/assuntos/transito/conteudo-contran/resolucoes/resolucao7412018.pdf  # accessed 2026-11-28"
+  - instrument: "Resolução CONTRAN nº 780, de 26 de junho de 2019, Anexo II (revoked by Res. 969/2022 art. 64 XVI)"
+    holds: "the same table, re-enacted"
+    source: "https://www.gov.br/transportes/pt-br/assuntos/transito/conteudo-contran/resolucoes/resolucao7802019.pdf  # accessed 2026-11-28"
+  - instrument: "Resolução CONTRAN nº 969/2022, Anexo II (in force)"
+    holds: "the same table; item 2 narrows the A-J sentence to conversions"
