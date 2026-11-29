@@ -2,6 +2,24 @@
 
 Dataset releases. Versioned `YYYY.MM.PATCH`; each release is a git tag.
 
+## [2026.11.16] - 2026-11-29 — register refresh; an aliased id stays folded
+
+**16,442 models across 978 makes (unchanged; 0 added, 0 renamed, 0 retired).**
+
+Every register was fetched fresh, Ukraine included (its licence pin verified on this build). Israel's active register is dated 2026-11-29; every other window and snapshot is the same as in v2026.11.15. Germany's commercial-vehicle file (KBA FZ 10 Nfz) and Thailand's file did not download and were kept from their last good copies. The day's register counts move `popularity` on 6,319 records and `registration_years` on 7. In the Netherlands one existing model is newly seen (`motorcycle/voge/sr450x`) and one is no longer seen (`motorcycle/suzuki/gn250f`); the country total is unchanged.
+
+### An id folded in July stays folded (vehiclesdb-pipeline#385)
+
+`van/hyundai/staria` has been an alias of `car/hyundai/staria` since 2026-07-25. The Dutch register now files 100 Starias as vans, which met the commercial-variant gate's floor (min_van_count 100) for the first time (97 in v2026.11.15). The gate now never re-publishes an id that `former_ids.yml` aliases away, so those vans keep counting on `car/hyundai/staria`, as before.
+
+### Licence pin (vehiclesdb#446)
+
+Israel's portal serves its licence title in Hebrew again ("אחר (פתוח)" = "Other (Open)"); licence id `other-open` and `isopen` are unchanged. Re-pinned for il_mot only.
+
+### Repository (not in catalog/ or dist/)
+
+Plate data added or verified in `plates/`: Japan office facts (vehiclesdb#439), China (#440), Russia (#441), India (#442, #445), South Korea (#443), Brazil (#444).
+
 ## [2026.11.15] - 2026-11-26 — register refresh; two builder-as-make guards
 
 **16,442 models across 978 makes (unchanged; 0 added, 0 renamed, 0 retired).**
