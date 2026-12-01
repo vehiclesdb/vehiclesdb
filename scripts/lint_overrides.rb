@@ -225,6 +225,16 @@ if (body = load_yaml("overrides/body_types/body_types.yml"))
     fail! "body_types.yml secondary: #{k} value must be a non-empty list" unless v.is_a?(Array) && v.any?
     Array(v).each { |t| fail! "body_types.yml secondary: #{k} → #{t} not in vocabulary" unless vocab.include?(t.to_s) }
   end
+  # exact: the complete list (pipeline Reconciler#car_body_types). Same
+  # refusals as the pipeline loader, so a bad line fails here first.
+  (body["exact"] || {}).each do |k, v|
+    fail! "body_types.yml exact: key #{k.inspect} must be 'Make|Model'" unless k.include?("|")
+    fail! "body_types.yml exact: #{k} value must be a non-empty list" unless v.is_a?(Array) && v.any?
+    Array(v).each { |t| fail! "body_types.yml exact: #{k} → #{t} not in vocabulary" unless vocab.include?(t.to_s) }
+    fail! "body_types.yml exact: #{k} is also in secondary: — keep one" if (body["secondary"] || {}).key?(k)
+    ov = (body["overrides"] || {})[k]
+    fail! "body_types.yml exact: #{k} overrides: says #{ov}, exact: starts with #{Array(v).first}" if ov && ov.to_s != Array(v).first.to_s
+  end
   (body["keywords"] || []).each do |t, re|
     fail! "body_types.yml keywords: #{t} not in vocabulary" unless vocab.include?(t.to_s)
     begin
