@@ -2,6 +2,64 @@
 
 Dataset releases. Versioned `YYYY.MM.PATCH`; each release is a git tag.
 
+## [2026.12.0] - 2026-12-01 — three typo/make twins folded; 31 body types corrected; US fuel-economy rows joined
+
+**16,439 models across 977 makes (16,442 → 16,439; 0 added, 3 retired into existing records, 0 data lost).**
+
+The model count drops by three because three duplicate ids were folded into the records they duplicate. Each old id resolves through `former_ids` to its successor, which already carried the same countries, so nothing a consumer could look up was lost. The make count drops by one because `citroen-ds` had a single record. It is now a `former_slugs` entry on `citroen`.
+
+Frozen build: no register was refetched, and every source reads the same snapshot as v2026.11.16. The one exception is Ireland. Its CSO window counts the 24 months before the build date, so in December the window is 2024-12…2026-10 (23 months, because November is not yet published) instead of 2024-11…2026-10. That re-ranks 86 Irish cars by up to 8 places, and no Irish model is added or lost.
+
+| kind | 2026.11.16 | 2026.12.0 | Δ |
+|---|---:|---:|---:|
+| car | 6,043 | 6,040 | −3 |
+| motorcycle | 6,398 | 6,398 | 0 |
+| moped | 1,529 | 1,529 | 0 |
+| van | 811 | 811 | 0 |
+| truck | 1,223 | 1,223 | 0 |
+| bus | 438 | 438 | 0 |
+
+### Folds (vehiclesdb#450, #451)
+
+- `car/hyundai/tuscon` → `car/hyundai/tucson`: a misspelt twin (es_dgt "HYUNDAI|TUSCON", Netherlands rows). (#450)
+- `car/hyundai/tucson-ix35lm` → `car/hyundai/ix35`: the fused spelling "Tucson IX35LM" (Spain 1 vehicle, Finland 1). (#451)
+- `car/citroen-ds/c3` → `car/citroen/c3`: 13 Dutch "CITROEN-DS C3" vehicles carry the Citroën C3's type approval e2*2007/46*0003*66. The make `citroen-ds` leaves the catalog and becomes a former slug of `citroen` in every kind. (#451)
+
+Per country: Spain −3, Netherlands −2, Finland −1. Each loss is one of the three folded ids, and its successor is listed in the same country.
+
+### Body types (vehiclesdb#452)
+
+31 car records had the wrong `body_types`, mostly crossovers and passenger vans that the registers file as hatchbacks:
+- now `suv`: 18 records, among them Ford Edge, Renault Koleos, Maserati Grecale, MG EHS and BYD Atto 2;
+- now `mpv`: 9 records (Kangoo, Caddy, Partner, Dokker and others);
+- now `van`: Mercedes-Benz Marco Polo;
+- now `pickup`: Nissan Navara;
+- now `hatchback`: Smart EQ Forfour;
+- now `sedan, wagon`: Dacia Logan;
+- now `wagon`: Subaru Outback.
+
+The Saab 9-3 gains its sedan, hatchback and wagon bodies, and the Subaru Impreza gains `hatchback`. No other record's body types changed.
+
+### US fuel-economy rows joined (vehiclesdb#448)
+
+346 renames (marked INTERIM until a normalizer suffix rule replaces them) fold drivetrain, fuel and body tails ("2WD", "HEV", "Pickup") onto published nameplates. 17 cars gain `us` availability through us_fueleconomy, and `car/mini/jcw` also gains `ca`. The same renames route a few register rows from other countries onto the same records: Israel's Camry +61, Norway's Ram 2500 +2, and the Dutch Chevrolet K10 van moves 18 places up.
+
+This release also carries #448, which was merged after v2026.11.16 for this release.
+
+### Licence pin (vehiclesdb#449)
+
+il_mot now pins the licence's stable fields (`license_id`, `license_url`, `isopen`) instead of the title, which data.gov.il serves in English or Hebrew.
+
+### Depth (private layer)
+
+`plus-2026.12.0` ships the same depth pack as 2026.11.16 (a00b73eb4a42), unchanged. The pipeline code now emits five more tables from it and from the curated generation files: `model_years.csv`, `generation_phases.csv`, `vehicle_summary.csv`, `vehicle_years.csv` and `fitment_headline.csv`. Existing tables gain columns: `source`, `stated_for`, `year_from` and `year_to` (wheels/tyres, trims, colours); `tyre_marking` (wheels/tyres); `currency` (colours); `year_from` and `year_to` (specs); `year_end_bodies` (generations). Generations grow from 956 to 1,462 rows through curation. Depth rows keyed on a retired id ship under its `former_ids` successor.
+
+### Popularity
+
+Ranks shift on 4,281 records. Most of them move up one or two places below the three retired ids in Spain, Finland and the Netherlands. The rest are Ireland's window and the #448 joins above.
+
+Cut with pipeline/tools/release.sh from one frozen build (pipeline main 856aea1, data bc025b2).
+
 ## [2026.11.16] - 2026-11-29 — register refresh; an aliased id stays folded
 
 **16,442 models across 978 makes (unchanged; 0 added, 0 renamed, 0 retired).**
