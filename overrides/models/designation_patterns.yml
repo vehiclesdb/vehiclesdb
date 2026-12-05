@@ -1,0 +1,34 @@
+# designation_patterns.yml — a SEPARATE nameplate that the pipeline's generic cuts would fold into
+# its base model (pipeline lib/overrides.rb load_designation_patterns!, Normalizer#designation_hit).
+# The truck kind keeps only a model string's first token ("SILVERADO 2500HD-4X4/390" -> Silverado);
+# the car kind's variant collapse cuts body words ("COROLLA VERSO" -> Corolla). An entry here names
+# the nameplate before those cuts run. make (canonical display) -> list of:
+#   match:     Ruby regex (case-insensitive) over the cleaned, upcased model string; first hit wins
+#   nameplate: the display nameplate the row gets (renames, moves and the slug guard still apply)
+#   kinds:     optional list (default: every kind)
+#   note:      evidence
+#
+# ── Heavy-duty pickups (coordinator rulings 2026-12-05) ──────────────────────────────────────────
+# One id per weight class per nameplate (the registers state 2500 vs 3500 in every string; Ford
+# F-250/F-350 and Ram 2500/3500 are published per weight class). A row moves ONLY when its own
+# string carries the HD token ("2500HD", "2500 HD", "HD2500") or names the Duramax diesel, which
+# GM fitted to the HD pickups only; a bare "SILVERADO 2500" stays on the base nameplate (a
+# light-duty 2500 existed for MY1999-2004 and the C/K-era trucks share the string). Excluded:
+# vans (Express/Savana, "VAN"), the Avalanche, Suburban, Kodiak/TopKick, and C/K-coded strings
+# ("K2500HD", "C3500"): those are other vehicles. Makers name the line on its own model pages:
+# https://www.chevrolet.com/trucks/silverado/2500hd-3500hd and
+# https://www.gmc.com/trucks/sierra/2500hd-3500hd (both accessed 2026-12-05).
+Chevrolet:
+  - match: '\A(?!.*\b(?:VAN|EXPRESS|SAVANA|AVALANCHE|SUBURBAN|KODIAK|TOPKICK|SIERRA|TAHOE)\b)(?!.*\b[CK]\s?[123]500)(?:.*(?<![0-9CK])2500\s?HD|.*\bHD\s?2500\b|(?=.*\bDURAMAX\b).*(?<![0-9CK])2500\b)'
+    nameplate: Silverado 2500HD
+    note: "Silverado 2500HD: fi_traficom 'SILVERADO 2500HD-4X4/390', nl_rdw 'CHEVROLET SILVERADO 2500HD', il_mot 'SILVERADO2500HDLTZ', fi '2500 DURAMAX HD PICKUP-4.1T-HK291-4X4/402'"
+  - match: '\A(?!.*\b(?:VAN|EXPRESS|SAVANA|AVALANCHE|SUBURBAN|KODIAK|TOPKICK|SIERRA|TAHOE)\b)(?!.*\b[CK]\s?[123]500)(?:.*(?<![0-9CK])3500\s?HD|.*\bHD\s?3500\b|(?=.*\bDURAMAX\b).*(?<![0-9CK])3500\b)'
+    nameplate: Silverado 3500HD
+    note: "Silverado 3500HD: fi 'SILVERADO 3500 HD 4x4 CREW CAB', nl/il 'SILVERADO 3500HD'"
+GMC:
+  - match: '\A(?!.*\b(?:VAN|EXPRESS|SAVANA|RALLY|VANDURA|YUKON|SUBURBAN|TOPKICK|SILVERADO)\b)(?!.*\b[CK]\s?[123]500)(?:.*(?<![0-9CK])2500\s?HD|.*\bHD\s?2500\b|(?=.*\bDURAMAX\b).*(?<![0-9CK])2500\b)'
+    nameplate: Sierra 2500HD
+    note: "Sierra 2500HD: fi 'SIERRA 2500 HD EXTENDED CAB-4X4', 'SIERRA DENALI 2500HD', nl 'GMC SIERRA 2500HD'"
+  - match: '\A(?!.*\b(?:VAN|EXPRESS|SAVANA|RALLY|VANDURA|YUKON|SUBURBAN|TOPKICK|SILVERADO)\b)(?!.*\b[CK]\s?[123]500)(?:.*(?<![0-9CK])3500\s?HD|.*\bHD\s?3500\b|(?=.*\bDURAMAX\b).*(?<![0-9CK])3500\b)'
+    nameplate: Sierra 3500HD
+    note: "Sierra 3500HD: fi 'Sierra 3500 HD', 'SIERRA 3500HD'"
