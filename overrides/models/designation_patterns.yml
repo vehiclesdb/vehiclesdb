@@ -54,3 +54,20 @@ Toyota:
     nameplate: Avensis Verso
     kinds: [car, van]
     note: "fi_traficom '5D AVENSIS VERSO STW 2.0-7-ACM20L-ARMDKW/283', nl_rdw 'AVENSIS VERSO'"
+
+# ── Volkswagen Kombi (2026-12-05) ───────────────────────────────────────────────────────────────
+# A bare "KOMBI" under Volkswagen (optionally after a numeric type code, "253521 KOMBI", or with a
+# fuel word, "KOMBI DIESEL") is the Kombi body of the Transporter: nl_rdw N1 type 7HC (the T5/T6
+# approval e1*2001/116*0220) carries 1,599 of the 1,683 N1 vehicles registered as "KOMBI", and
+# au_bitre files the classic Kombi the same way. Van kind only: the car kind publishes no
+# Transporter (its M1 Kombi rows are campers and conversions; passenger_variants.yml does not lift
+# TRANSPORTER), so renames.yml keeps "Kombi: null" for every other kind. Evidence:
+# https://en.wikipedia.org/w/index.php?title=Volkswagen_Transporter_%28T5%29&oldid=1386619270
+# ("Kombi: This is the entry level people mover in the Transporter range") and
+# https://en.wikipedia.org/w/index.php?title=Volkswagen_Transporter_%28T6%29&oldid=1375297250
+# ('combination cargo and passenger ("Kombi")').
+Volkswagen:
+  - match: '\A(?:\d[\d/ ]*\s+)?KOMBI\b(?!\s*WAGEN)'
+    nameplate: Transporter
+    kinds: [van]
+    note: "nl_rdw N1 'KOMBI' (type 7HC 1,599), '253521 KOMBI', '2535 41 KOMBI DIESEL'; au_bitre van 'KOMBI'"
