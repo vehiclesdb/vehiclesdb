@@ -59,6 +59,16 @@ on:
   # Validate-only on demand; also refreshes the release-due issue when green.
   # There is deliberately no `publish` input any more (see the header).
   workflow_dispatch:
+    inputs:
+      pipeline_ref:
+        # Build this data ref against a pipeline branch before either merges (a
+        # normalizer change and the override keys it makes redundant land
+        # together). Empty or `main` = the pipeline's main, as every other run.
+        # A run on another pipeline ref is a check, never a release signal: it
+        # does not touch the release-due issue.
+        description: "pipeline branch, tag or sha to build against (default: main)"
+        required: false
+        default: main
   pull_request:
     paths:
       - "overrides/**"
@@ -109,6 +119,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: vehiclesdb/vehiclesdb-pipeline
+          ref: ${{ inputs.pipeline_ref || 'main' }}
           path: pipeline-repo
           token: ${{ secrets.PIPELINE_REPO_TOKEN || github.token }}
 
@@ -241,7 +252,7 @@ jobs:
         if: >-
           success() && (
             (github.event_name == 'schedule' && startsWith(github.event.schedule, '23 4 12')) ||
-            github.event_name == 'workflow_dispatch'
+            (github.event_name == 'workflow_dispatch' && (inputs.pipeline_ref == '' || inputs.pipeline_ref == 'main'))
           )
         env:
           GH_TOKEN: ${{ github.token }}
