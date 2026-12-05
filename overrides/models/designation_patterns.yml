@@ -1,0 +1,56 @@
+# designation_patterns.yml — a SEPARATE nameplate that the pipeline's generic cuts would fold into
+# its base model (pipeline lib/overrides.rb load_designation_patterns!, Normalizer#designation_hit).
+# The truck kind keeps only a model string's first token ("SILVERADO 2500HD-4X4/390" -> Silverado);
+# the car kind's variant collapse cuts body words ("COROLLA VERSO" -> Corolla). An entry here names
+# the nameplate before those cuts run. make (canonical display) -> list of:
+#   match:     Ruby regex (case-insensitive) over the cleaned, upcased model string; first hit wins
+#   nameplate: the display nameplate the row gets (renames, moves and the slug guard still apply)
+#   kinds:     optional list (default: every kind)
+#   note:      evidence
+#
+# ── Heavy-duty pickups (2026-12-05) ───────────────────────────────────────────────────────────────
+# One nameplate per weight class: the registers state 2500 or 3500 in every string, and Ford
+# (F-250/F-350) and Ram (2500/3500) are published per weight class the same way. A row takes the HD
+# nameplate only when its own string carries the HD token ("2500HD", "2500 HD", "HD2500"), or names
+# the Duramax diesel TOGETHER WITH the 2500 or 3500 weight class (the light-duty 2500 of model years
+# 1999-2004 never had the Duramax; "Duramax" alone is no heavy-duty marker, as the half-ton 1500 has
+# offered a 3.0 L Duramax since model year 2020). A bare "SILVERADO 2500" stays on the base nameplate:
+# a light-duty 2500 existed for model years 1999-2004 and the C/K-era trucks share the string.
+# Excluded: vans (Express/Savana, "VAN"), the Avalanche, Suburban, Kodiak/TopKick and C/K-coded strings
+# ("K2500HD", "C3500"), which are other vehicles. The makers present the line on its own model pages:
+# https://www.chevrolet.com/trucks/silverado/2500hd-3500hd and
+# https://www.gmc.com/trucks/sierra/2500hd-3500hd (both accessed 2026-12-05).
+Chevrolet:
+  - match: '\A(?!.*\b(?:VAN|EXPRESS|SAVANA|AVALANCHE|SUBURBAN|KODIAK|TOPKICK|SIERRA|TAHOE)\b)(?!.*\b[CK]\s?[123]500)(?:.*(?<![0-9CK])2500\s?HD|.*\bHD\s?2500\b|(?=.*\bDURAMAX\b).*(?<![0-9CK])2500\b)'
+    nameplate: Silverado 2500HD
+    note: "Silverado 2500HD: fi_traficom 'SILVERADO 2500HD-4X4/390', nl_rdw 'CHEVROLET SILVERADO 2500HD', il_mot 'SILVERADO2500HDLTZ', fi '2500 DURAMAX HD PICKUP-4.1T-HK291-4X4/402'"
+  - match: '\A(?!.*\b(?:VAN|EXPRESS|SAVANA|AVALANCHE|SUBURBAN|KODIAK|TOPKICK|SIERRA|TAHOE)\b)(?!.*\b[CK]\s?[123]500)(?:.*(?<![0-9CK])3500\s?HD|.*\bHD\s?3500\b|(?=.*\bDURAMAX\b).*(?<![0-9CK])3500\b)'
+    nameplate: Silverado 3500HD
+    note: "Silverado 3500HD: fi 'SILVERADO 3500 HD 4x4 CREW CAB', nl/il 'SILVERADO 3500HD'"
+GMC:
+  - match: '\A(?!.*\b(?:VAN|EXPRESS|SAVANA|RALLY|VANDURA|YUKON|SUBURBAN|TOPKICK|SILVERADO)\b)(?!.*\b[CK]\s?[123]500)(?:.*(?<![0-9CK])2500\s?HD|.*\bHD\s?2500\b|(?=.*\bDURAMAX\b).*(?<![0-9CK])2500\b)'
+    nameplate: Sierra 2500HD
+    note: "Sierra 2500HD: fi 'SIERRA 2500 HD EXTENDED CAB-4X4', 'SIERRA DENALI 2500HD', nl 'GMC SIERRA 2500HD'"
+  - match: '\A(?!.*\b(?:VAN|EXPRESS|SAVANA|RALLY|VANDURA|YUKON|SUBURBAN|TOPKICK|SILVERADO)\b)(?!.*\b[CK]\s?[123]500)(?:.*(?<![0-9CK])3500\s?HD|.*\bHD\s?3500\b|(?=.*\bDURAMAX\b).*(?<![0-9CK])3500\b)'
+    nameplate: Sierra 3500HD
+    note: "Sierra 3500HD: fi 'Sierra 3500 HD', 'SIERRA 3500HD'"
+
+# ── Verso MPVs (2026-12-05) ─────────────────────────────────────────────────────────────────────
+# The variant collapse cuts VERSO as a body word, so the Corolla, Yaris and Avensis Verso MPVs (own
+# platforms and model lines, not body styles of the hatchback/saloon) pool on their base models
+# (nl_rdw "TOYOTA COROLLA VERSO" 16,008 vehicles 2001-2010 on toyota/corolla). The successor
+# toyota/verso (2009-2018) is already its own id. Toyota's own naming: "Corolla Verso" (E120/AR10),
+# "Yaris Verso" (XP20), "Avensis Verso" (AM20); https://en.wikipedia.org/wiki/Toyota_Corolla_Verso.
+Toyota:
+  - match: '\bCOROLLA\s*VERSO\b'
+    nameplate: Corolla Verso
+    kinds: [car, van]
+    note: "nl_rdw 'COROLLA VERSO', fi_traficom '5D COROLLA VERSO STW 1.6-ZZE121L-FWMDKW/260'"
+  - match: '\bYARIS\s*VERSO\b'
+    nameplate: Yaris Verso
+    kinds: [car, van]
+    note: "fi_traficom '5D YARIS VERSO STW 1.3-NCP20L-CHMGKW/250', nl_rdw 'YARIS VERSO'"
+  - match: '\bAVENSIS\s*VERSO\b'
+    nameplate: Avensis Verso
+    kinds: [car, van]
+    note: "fi_traficom '5D AVENSIS VERSO STW 2.0-7-ACM20L-ARMDKW/283', nl_rdw 'AVENSIS VERSO'"
