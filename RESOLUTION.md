@@ -26,7 +26,7 @@ executable form.
 | make `aliases` | make | published alternate names (nicknames, initialisms, scripts) — `overrides/makes/search_aliases.yml` |
 | model `name`, `slug`, `kind` | model | canonical identity |
 | model `aliases` | model | published alternate names — `overrides/models/aliases.yml` |
-| model `forms` | model | curated registry/user spellings that fold into the record, **make-scoped** — projected from `overrides/models/renames.yml` (SCHEMA.md) |
+| model `forms` | model | curated registry/user spellings that fold into the record, **make-scoped** — projected from `overrides/models/renames.yml`, plus the published forms kept stable in `overrides/models/forms.yml` (SCHEMA.md) |
 | model `former_ids` | model | ids this record replaced |
 
 **Only published data counts.** An implementation never carries a private

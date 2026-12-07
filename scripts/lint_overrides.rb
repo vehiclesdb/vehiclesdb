@@ -271,6 +271,41 @@ Dir[File.join(ROOT, "overrides/kind_maps/*.yml")].each { |f| load_yaml(f.sub("#{
   end
 end
 
+# --- 4b: forms.yml / retired_forms.yml (published written forms) ---------------
+# forms.yml: model id → non-empty list of distinct written forms. retired_forms.yml:
+# model id → { written form → reason }. Ids are kind/make/model slugs; whether an id
+# is published, and whether a form collides with another record, is checked by the
+# build (it fails on either).
+FORM_ID = %r{\A[a-z]+/[a-z0-9][a-z0-9-]*/[a-z0-9][a-z0-9-]*\z}
+norm_form = ->(s) { s.to_s.unicode_normalize(:nfkd).gsub(/\p{Mn}/, "").downcase.gsub(/[^a-z0-9]+/, " ").strip }
+if File.exist?(File.join(ROOT, "overrides/models/forms.yml")) && (fy = load_yaml("overrides/models/forms.yml"))
+  if fy.is_a?(Hash)
+    fy.each do |id, list|
+      fail! "forms.yml: key #{id.inspect} is not a model id (kind/make/model)" unless id.is_a?(String) && id.match?(FORM_ID)
+      unless list.is_a?(Array) && !list.empty? && list.all? { |s| s.is_a?(String) && !norm_form.(s).empty? }
+        fail! "forms.yml: #{id} must list one or more non-empty written forms"
+        next
+      end
+      dup = list.group_by { |s| norm_form.(s) }.select { |_, v| v.size > 1 }.keys
+      fail! "forms.yml: #{id} lists the same form twice (#{dup.join(', ')})" if dup.any?
+    end
+  else
+    fail! "forms.yml: must be a mapping of model id → list of forms"
+  end
+end
+if File.exist?(File.join(ROOT, "overrides/models/retired_forms.yml")) && (ry = load_yaml("overrides/models/retired_forms.yml"))
+  if ry.is_a?(Hash)
+    ry.each do |id, map|
+      fail! "retired_forms.yml: key #{id.inspect} is not a model id (kind/make/model)" unless id.is_a?(String) && id.match?(FORM_ID)
+      unless map.is_a?(Hash) && !map.empty? && map.all? { |f, why| f.is_a?(String) && !f.strip.empty? && why.is_a?(String) && !why.strip.empty? }
+        fail! "retired_forms.yml: #{id} must map each retired form to a non-empty reason"
+      end
+    end
+  else
+    fail! "retired_forms.yml: must be a mapping of model id → { form: reason }"
+  end
+end
+
 # --- 5: spotchecks ------------------------------------------------------------
 if (spot = load_yaml("spotchecks.yml"))
   # CLOSED vocabulary on purpose — a typo'd assertion key would otherwise be a
