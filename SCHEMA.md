@@ -390,7 +390,10 @@ it: `"forms": ["Tucson IX35", "Tucson / IX35"]` on `hyundai/ix35`,
 `["Focus C-Max", "Focus C Max"]` on `ford/c-max`, `["Nuevo Citroën C3 Aircr"]`
 on `citroen/c3-aircross`. They are the keys of `overrides/models/renames.yml`,
 projected onto the live record their target lands on (the slug, or the
-successor named by `former_ids`). A form is only meaningful **with its make**
+successor named by `former_ids`), plus the entries of
+`overrides/models/forms.yml`: forms an earlier release published, kept so a
+pair that resolved once keeps resolving (since 2026.12.2; a form stops only
+through `overrides/models/retired_forms.yml`, with a reason). A form is only meaningful **with its make**
 ("Marco" is the Mercedes-Benz Marco Polo, not a bare nameplate); it never
 equals the record's own name or alias, never equals another record's name in
 the make, and a spelling that would land on two different records of one make
