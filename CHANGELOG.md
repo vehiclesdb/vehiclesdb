@@ -2,6 +2,50 @@
 
 Dataset releases. Versioned `YYYY.MM.PATCH`; each release is a git tag.
 
+## [2026.12.1] - 2026-12-07 — heavy-duty pickups and Verso MPVs as their own nameplates; Tata's Indian range; five ids folded or retired
+
+**16,453 models across 977 makes (16,439 → 16,453; 19 added, 5 removed: 4 folded into existing records with former_ids aliases, 1 retired).**
+
+Frozen build: no register was refetched; every source reads the same snapshot as v2026.12.0.
+
+| kind | 2026.12.0 | 2026.12.1 | Δ |
+|---|---:|---:|---:|
+| car | 6,040 | 6,049 | +9 |
+| motorcycle | 6,398 | 6,398 | 0 |
+| moped | 1,529 | 1,529 | 0 |
+| van | 811 | 812 | +1 |
+| truck | 1,223 | 1,227 | +4 |
+| bus | 438 | 438 | 0 |
+
+### New nameplates
+
+- **Heavy-duty pickups (#464):** `truck/chevrolet/silverado-2500hd`, `truck/chevrolet/silverado-3500hd`, `truck/gmc/sierra-2500hd`, `truck/gmc/sierra-3500hd`, and `van/chevrolet/silverado-2500hd` (the Silverado 2500HD is registered both ways). Registrations that name the HD models no longer fold into the light-duty Silverado and Sierra.
+- **Verso MPVs (#464):** `car/toyota/corolla-verso`, `car/toyota/yaris-verso`, `car/toyota/avensis-verso`, no longer folded into their hatchback and saloon namesakes.
+- **Tata (#460):** `car/tata/altroz`, `car/tata/harrier`, `car/tata/nexon`, `car/tata/punch`, admitted on the manufacturer's own evidence. None of the registers we read lists them yet, so they carry no country availability.
+- **Seven nameplates that drivetrain and body suffixes used to hide:** `car/chevrolet/lumina-minivan`, `car/ford/e-250`, `car/gmc/c2500-sierra`, `car/gmc/rally`, `car/haval/jolion-pro`, `car/lincoln/blackwood`, `car/mazda/b2300`.
+
+### Removed ids (nothing a consumer could look up is lost)
+
+| id | now |
+|---|---|
+| `car/denza/d9-fwd` | folded into `car/denza/d9` (former_ids) |
+| `car/ebro/s700-hev` | folded into `car/ebro/s700` (former_ids) |
+| `car/lincoln/town-car-ffv` | folded into `car/lincoln/town-car` (former_ids) |
+| `car/mazda/b3000-ffv` | folded into `car/mazda/b3000` (former_ids) |
+| `car/mercedes-benz/d` | retired (#456): a bare "D" names no single Mercedes-Benz model; its 15 register vehicles in Spain, Finland, the Netherlands and Norway are at least six different vehicles. Listed in `removals.yml`. |
+
+### Other curation
+
+- **Body types (#458, #459):** 15 more car records corrected, and a wrong `wagon` dropped from 14 high-volume records.
+- **Mercedes-Benz engine badges (#457):** register spellings such as "C 220" or "E 220" resolve to their class.
+- **Volkswagen "KOMBI" (#465):** a bare KOMBI is the Transporter (van).
+
+### Paid depth files (private layer)
+
+The paid depth files that go with this release add three tables (`vehicle_seats`, `vehicle_kinds`, `service_specs`) and correct production years on about 38 models. Details are in the depth files' own README.
+
+Cut with pipeline/tools/release.sh from one frozen build (pipeline main 5c39868e6, data fb1d534).
+
 ## [2026.12.0] - 2026-12-01 — three typo/make twins folded; 31 body types corrected; US fuel-economy rows joined
 
 **16,439 models across 977 makes (16,442 → 16,439; 0 added, 3 retired into existing records, 0 data lost).**
