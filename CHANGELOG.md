@@ -2,6 +2,23 @@
 
 Dataset releases. Versioned `YYYY.MM.PATCH`; each release is a git tag.
 
+## [2026.12.2] - 2026-12-07 — written forms that 2026.12.1 dropped are back
+
+**16,453 models across 977 makes (unchanged from 2026.12.1; 0 added, 0 removed).**
+
+2026.12.1 stopped publishing 449 written forms: register spellings that put a drivetrain or fuel suffix after the model name, such as HEV, 2WD, FWD, RWD or FFV. Matching a make and model written that way returned nothing in 2026.12.1, where it had answered in 2026.12.0. 2026.12.2 publishes those forms again, so make + model matching answers as it did in 2026.12.0. **If you use 2026.12.1, update to 2026.12.2.**
+
+- Records, ids and every other field are unchanged from 2026.12.1. Only `forms` changed: 450 strings added back on 315 records, none removed.
+- One written form changes its answer on purpose: Chevrolet "2500HD" now names `truck/chevrolet/silverado-2500hd`, the heavy-duty pickup published as its own nameplate in 2026.12.1.
+- One is retired: Mercedes-Benz "D", the name of the id `car/mercedes-benz/d` that 2026.12.1 retired, because a bare "D" names no single model.
+- The release checks now run the resolution conformance cases, and they check that no written form of the previous release stops resolving unless it was retired on purpose (#467).
+
+### Paid depth files (private layer)
+
+The paid depth files are re-issued under 2026.12.2 with identical rows.
+
+Cut with pipeline/tools/release.sh from one frozen build (pipeline main 7a4dfc1d9, data be681cf).
+
 ## [2026.12.1] - 2026-12-07 — heavy-duty pickups and Verso MPVs as their own nameplates; Tata's Indian range; five ids folded or retired
 
 **16,453 models across 977 makes (16,439 → 16,453; 19 added, 5 removed: 4 folded into existing records with former_ids aliases, 1 retired).**
