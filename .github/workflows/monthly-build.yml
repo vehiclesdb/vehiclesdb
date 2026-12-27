@@ -127,6 +127,16 @@ jobs:
         with:
           ruby-version: "3.4"
 
+      # The pipeline's source-name check deliberately fails if rg is missing.
+      - name: Ensure ripgrep is available for pipeline tests and validation
+        run: |
+          set -euo pipefail
+          if ! command -v rg >/dev/null; then
+            sudo apt-get -o Acquire::Retries=3 update
+            sudo apt-get -o Acquire::Retries=3 install -y --no-install-recommends ripgrep
+          fi
+          rg --version
+
       # PINNED to a GitHub release asset, not the install script. The script
       # route (`curl -sL https://install.duckdb.org | sh`) 404'd on its internal
       # tarball on 2026-08-24 and 2026-08-31: `tar` aborted, this step failed,
@@ -151,7 +161,8 @@ jobs:
           "$HOME/.duckdb/bin/duckdb" --version
 
       - name: Restore source cache
-        uses: actions/cache@v4
+        id: restore_sources
+        uses: actions/cache/restore@v4
         with:
           path: pipeline-repo/cache
           # v2 (2026-11-09): CACHE NAMESPACE BUMP. Every run restored the newest
@@ -167,24 +178,8 @@ jobs:
           # geo-gated files come back from the ci-cache-seed release below.
           # Durable fix (pipeline follow-up): scope the NZ chunk cache name by the
           # snapshot service so a rotation can never reuse old chunks.
-          key: source-cache-v2-${{ github.run_id }}
+          key: source-cache-v2-${{ github.run_id }}-${{ github.run_attempt }}
           restore-keys: source-cache-v2-
-          # save-always: actions/cache skips its post-job SAVE step when the job
-          # FAILED. Measured consequence during the 2026-07-12→25 outage: the
-          # repo held exactly ONE cache entry (source-cache-28779105628,
-          # 319.57 MiB, created 07-06) which every failing run restored but none
-          # refreshed — so each retry re-downloaded every file published after
-          # 07-06 (KBA June, DGT June…) from scratch, and the entry drifted
-          # toward GitHub's 7-day no-access eviction while the next weekly run
-          # sat exactly on that boundary. If it had been evicted, cold-cache
-          # fetches to the portals that reject datacenter IPs (th_dlt,
-          # fi_traficom — see the seed step below) would have started failing on
-          # top of the real cause, changing the symptom mid-investigation.
-          # Saving on failure keeps a broken build's downloads useful.
-          # NB actions/cache deprecates this input in favour of the separate
-          # actions/cache/restore + actions/cache/save pair; if you upgrade past
-          # v4, split the steps and put the save in an `if: always()` step.
-          save-always: true
 
       # Some portals reject datacenter IPs (measured: Thailand DLT resets
       # GitHub runners). The pipeline's keep-last-good fetch layer handles
@@ -225,7 +220,21 @@ jobs:
         working-directory: pipeline-repo
         env:
           VDB_DATA_REPO: ${{ github.workspace }}/data-repo
+          # Keep the gate's successful verification times alongside the
+          # fetched bytes. A new runner has no previous build directory.
+          # The gate still checks URL, digest, age and reason for fallback.
+          VDB_LICENSE_LEDGER: ${{ github.workspace }}/pipeline-repo/cache/license-ledger.jsonl
         run: ruby pipeline/run.rb
+
+      # In July 2026 every failing run restored the same old cache and
+      # downloaded the same inputs again. Keep fresh downloads after a failed
+      # gate too. A rerun may have newer evidence, so each attempt owns a key.
+      - name: Save source cache after validation
+        if: ${{ !cancelled() && steps.restore_sources.outcome == 'success' && steps.restore_sources.outputs.cache-hit != 'true' }}
+        uses: actions/cache/save@v4
+        with:
+          path: pipeline-repo/cache
+          key: ${{ steps.restore_sources.outputs.cache-primary-key }}
 
       # Every run uploads build/out — there is no publish run any more to
       # exclude. (History: this condition once excluded the scheduled runs too,
