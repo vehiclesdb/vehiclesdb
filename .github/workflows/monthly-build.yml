@@ -178,7 +178,7 @@ jobs:
           # geo-gated files come back from the ci-cache-seed release below.
           # Durable fix (pipeline follow-up): scope the NZ chunk cache name by the
           # snapshot service so a rotation can never reuse old chunks.
-          key: source-cache-v2-${{ github.run_id }}
+          key: source-cache-v2-${{ github.run_id }}-${{ github.run_attempt }}
           restore-keys: source-cache-v2-
 
       # Some portals reject datacenter IPs (measured: Thailand DLT resets
@@ -220,11 +220,15 @@ jobs:
         working-directory: pipeline-repo
         env:
           VDB_DATA_REPO: ${{ github.workspace }}/data-repo
+          # Keep the gate's successful verification times alongside the
+          # fetched bytes. A new runner has no previous build directory.
+          # The gate still checks URL, digest, age and reason for fallback.
+          VDB_LICENSE_LEDGER: ${{ github.workspace }}/pipeline-repo/cache/license-ledger.jsonl
         run: ruby pipeline/run.rb
 
       # In July 2026 every failing run restored the same old cache and
       # downloaded the same inputs again. Keep fresh downloads after a failed
-      # gate too. An exact hit on a rerun already owns this immutable key.
+      # gate too. A rerun may have newer evidence, so each attempt owns a key.
       - name: Save source cache after validation
         if: ${{ !cancelled() && steps.restore_sources.outcome == 'success' && steps.restore_sources.outputs.cache-hit != 'true' }}
         uses: actions/cache/save@v4
