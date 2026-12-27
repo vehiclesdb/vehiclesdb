@@ -1,18 +1,21 @@
 # VehiclesDB {{VERSION}} — relational package (Parquet)
 
 The open VehiclesDB catalog (CC BY 4.0), normalised into one table per entity.
-Built {{BUILT_AT}} from the release's own `catalog/` tree by
-`scripts/package_release.sh`; the same tables ship as `vehiclesdb-{{VERSION}}.sqlite`.
-`schema.sql` holds the DDL (SQLite dialect; it also documents every Parquet column).
+The release dates from {{BUILT_AT}}. Running `scripts/package_release.sh`
+on its `catalog/` tree writes these tables as Parquet files and as
+`vehiclesdb-{{VERSION}}.sqlite`. The standard downloads `catalog.sqlite`
+and `vehicles.parquet` have their own schemas. See `schema.sql` here for
+the column definitions in this optional package.
 
 | table | one row per |
 |---|---|
 | `meta` | release fact (version, built_at, licence, attribution text; `attribution_notices` = ATTRIBUTION.md verbatim) |
 | `sources` | official source (licence, evidence type, count window) |
 | `countries` | country in this release |
-| `makes` | (kind, make) |
-| `make_aliases`, `make_countries` | make × alias, make × country |
-| `models` | (kind, model) with `global_decile` and `mass_decile` |
+| `makes` | (kind, make) with founding country and evidence tier when known |
+| `make_aliases`, `make_countries` | make × alias, make × registration market |
+| `make_former_slugs`, `make_disputed_countries` | make × former slug, make × candidate founding country |
+| `models` | (kind, model) with popularity deciles, registration years and lifecycle |
 | `model_body_types` | model × body type (`position` 0 = primary) |
 | `model_regions` | model × region |
 | `availability` | model × country × source (the evidence) |
@@ -21,7 +24,19 @@ Built {{BUILT_AT}} from the release's own `catalog/` tree by
 | `former_ids` | retired id → its live successor |
 | `xrefs` | model × scheme × value (e.g. `tan`, EU type approval) |
 
-Model ids are unique within a kind: join on `(kind, model_id)`.
+Join each model's rows on `(kind, model_id)` and each make's rows on
+`(kind, make_id)`. The same id can appear in more than one kind.
+
+`makes.country` names the marque's founding country. `country_tier` identifies
+the evidence for it. If the origin is disputed, see `make_disputed_countries`.
+`make_countries` lists the markets where the release records the make.
+
+`registration_year_first` and `registration_year_last` are observed years of
+first registration. Use `year_start` and `year_end` for actual production.
+A model can have a last registration and an unknown production end. For
+plans, read `lifecycle_status`, the planned years and their evidence bases.
+`announced` and `unveiled` keep the source date's precision. Optional values
+stay `NULL` when the catalog does not supply them.
 
 ```sql
 -- DuckDB: car models on the Ukrainian register, by popularity there

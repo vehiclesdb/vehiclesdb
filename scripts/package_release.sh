@@ -69,7 +69,7 @@ mkdir -p "$PQ"
 MODEL_FILES="$(q "SELECT string_agg('''' || models || '''', ',' ORDER BY k) FROM ($CATALOG_PATHS)")"
 MAKE_FILES="$(q "SELECT string_agg('''' || makes || '''', ',' ORDER BY k) FROM ($CATALOG_PATHS)")"
 
-TABLES="meta sources countries makes make_aliases make_countries models model_body_types model_regions availability popularity model_sources model_aliases former_ids xrefs"
+TABLES="meta sources countries makes make_aliases make_countries make_former_slugs make_disputed_countries models model_body_types model_regions availability popularity model_sources model_aliases former_ids xrefs"
 
 SQL="$(mktemp -t vdbpkg.XXXXXX)"
 trap 'rm -f "$SQL"' EXIT
@@ -81,12 +81,14 @@ CREATE TEMP TABLE raw_models AS
 SELECT * FROM read_json([$MODEL_FILES], format = 'array', maximum_object_size = 104857600, columns = {
   id: 'VARCHAR', make_id: 'VARCHAR', slug: 'VARCHAR', name: 'VARCHAR', kind: 'VARCHAR',
   body_types: 'VARCHAR[]', regions: 'VARCHAR[]', sources: 'VARCHAR[]', aliases: 'VARCHAR[]',
-  former_ids: 'VARCHAR[]', availability: 'JSON', popularity: 'JSON', xrefs: 'JSON'});
+  former_ids: 'VARCHAR[]', availability: 'JSON', popularity: 'JSON', xrefs: 'JSON',
+  registration_years: 'JSON', lifecycle: 'JSON'});
 
 CREATE TEMP TABLE raw_makes AS
 SELECT regexp_extract(filename, 'catalog/([^/]+)/makes\.json\$', 1) AS kind, *
 FROM read_json([$MAKE_FILES], format = 'array', filename = true, columns = {
-  id: 'VARCHAR', slug: 'VARCHAR', name: 'VARCHAR', aliases: 'VARCHAR[]', countries: 'VARCHAR[]'});
+  id: 'VARCHAR', slug: 'VARCHAR', name: 'VARCHAR', aliases: 'VARCHAR[]', countries: 'VARCHAR[]',
+  former_slugs: 'VARCHAR[]', country: 'VARCHAR', country_tier: 'VARCHAR', country_disputed: 'VARCHAR[]'});
 
 CREATE TEMP TABLE m AS SELECT CAST(content AS JSON) AS j FROM read_text('manifest.json');
 
@@ -122,16 +124,31 @@ FROM (SELECT unnest(from_json(json_extract(j, '\$.sources'), '["JSON"]')) AS s F
 
 CREATE TABLE countries AS SELECT unnest(from_json(json_extract(j, '\$.countries'), '["VARCHAR"]')) AS code FROM m ORDER BY code;
 
-CREATE TABLE makes AS SELECT kind, id, slug, name FROM raw_makes ORDER BY kind, id;
+CREATE TABLE makes AS SELECT kind, id, slug, name, country, country_tier FROM raw_makes ORDER BY kind, id;
 CREATE TABLE make_aliases AS
   SELECT DISTINCT kind, id AS make_id, unnest(aliases) AS alias FROM raw_makes WHERE aliases IS NOT NULL ORDER BY ALL;
 CREATE TABLE make_countries AS
   SELECT DISTINCT kind, id AS make_id, unnest(countries) AS country FROM raw_makes WHERE countries IS NOT NULL ORDER BY ALL;
+CREATE TABLE make_former_slugs AS
+  SELECT DISTINCT kind, id AS make_id, unnest(former_slugs) AS former_slug FROM raw_makes WHERE former_slugs IS NOT NULL ORDER BY ALL;
+CREATE TABLE make_disputed_countries AS
+  SELECT DISTINCT kind, id AS make_id, unnest(country_disputed) AS country FROM raw_makes WHERE country_disputed IS NOT NULL ORDER BY ALL;
 
 CREATE TABLE models AS
 SELECT kind, id, make_id, slug, name,
        CAST(json_extract(popularity, '\$.global_decile') AS INTEGER) AS global_decile,
-       CAST(json_extract(popularity, '\$.mass_decile')   AS INTEGER) AS mass_decile
+       CAST(json_extract(popularity, '\$.mass_decile')   AS INTEGER) AS mass_decile,
+       CAST(json_extract(registration_years, '\$.first') AS INTEGER) AS registration_year_first,
+       CAST(json_extract(registration_years, '\$.last')  AS INTEGER) AS registration_year_last,
+       json_extract_string(lifecycle, '\$.status') AS lifecycle_status,
+       CAST(json_extract(lifecycle, '\$.year_start') AS INTEGER) AS year_start,
+       CAST(json_extract(lifecycle, '\$.year_end') AS INTEGER) AS year_end,
+       CAST(json_extract(lifecycle, '\$.year_start_planned') AS INTEGER) AS year_start_planned,
+       CAST(json_extract(lifecycle, '\$.year_end_planned') AS INTEGER) AS year_end_planned,
+       json_extract_string(lifecycle, '\$.year_start_planned_basis') AS year_start_planned_basis,
+       json_extract_string(lifecycle, '\$.year_end_planned_basis') AS year_end_planned_basis,
+       json_extract_string(lifecycle, '\$.announced') AS announced,
+       json_extract_string(lifecycle, '\$.unveiled') AS unveiled
 FROM raw_models ORDER BY kind, id;
 
 CREATE TABLE model_body_types AS
