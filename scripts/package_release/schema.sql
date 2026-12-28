@@ -46,6 +46,8 @@ CREATE TABLE makes (
   id   TEXT NOT NULL,
   slug TEXT NOT NULL,
   name TEXT NOT NULL,
+  country TEXT,                            -- founding country, independent of registration markets
+  country_tier TEXT,                       -- evidence for that origin
   PRIMARY KEY (kind, id)
 );
 
@@ -63,6 +65,20 @@ CREATE TABLE make_countries (
   PRIMARY KEY (kind, make_id, country)
 );
 
+CREATE TABLE make_former_slugs (
+  kind        TEXT NOT NULL,
+  make_id     TEXT NOT NULL,
+  former_slug TEXT NOT NULL,
+  PRIMARY KEY (kind, make_id, former_slug)
+);
+
+CREATE TABLE make_disputed_countries (
+  kind    TEXT NOT NULL,
+  make_id TEXT NOT NULL,
+  country TEXT NOT NULL,                     -- candidate founding country
+  PRIMARY KEY (kind, make_id, country)
+);
+
 CREATE TABLE models (
   kind          TEXT NOT NULL,
   id            TEXT NOT NULL,             -- "<make_id>/<slug>"
@@ -71,6 +87,17 @@ CREATE TABLE models (
   name          TEXT NOT NULL,
   global_decile INTEGER,                   -- popularity.global_decile (presence average; see SCHEMA.md)
   mass_decile   INTEGER,                   -- popularity.mass_decile (mass-ordered; NULL before 2026.10.1)
+  registration_year_first INTEGER,         -- earliest observed first registration
+  registration_year_last INTEGER,          -- latest observed first registration
+  lifecycle_status TEXT,
+  year_start INTEGER,                      -- actual production years only
+  year_end INTEGER,
+  year_start_planned INTEGER,
+  year_end_planned INTEGER,
+  year_start_planned_basis TEXT,
+  year_end_planned_basis TEXT,
+  announced TEXT,                          -- keep the published precision of each date
+  unveiled TEXT,
   PRIMARY KEY (kind, id)
 );
 
