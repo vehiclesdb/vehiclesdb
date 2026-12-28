@@ -293,6 +293,67 @@ jobs:
           done
           echo "::warning::Zenodo has not indexed $TAG yet. Minting is asynchronous; if it is still absent in an hour, re-deliver ONLY the 'published' webhook delivery (RELEASE-RUNBOOK.md §5.1)."
 
+      # Run last so a relational package failure cannot skip any existing
+      # channel. Use the exporter and public catalog from the same tag.
+      - name: Check and stage the relational package
+        id: relational
+        env:
+          VERSION: ${{ steps.v.outputs.version }}
+        run: |
+          set -euo pipefail
+          # Backfill dispatches for existing releases must not add assets.
+          eligible=$(ruby -e '
+            v = ENV.fetch("VERSION")
+            abort "invalid version" unless /\A\d{4}\.\d{2}\.\d+\z/.match?(v)
+            puts (v.split(".").map(&:to_i) <=> [2026, 12, 2]).positive?')
+          if [ "$eligible" = false ]; then
+            echo "$VERSION predates relational release assets"
+            exit 0
+          fi
+
+          dir=$(mktemp -d)
+          bash scripts/package_release/stage.sh "$dir"
+          echo "assets=$dir/assets" >> "$GITHUB_OUTPUT"
+
+      - name: Attach and verify the relational package
+        if: steps.relational.outputs.assets != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.v.outputs.tag }}
+          VERSION: ${{ steps.v.outputs.version }}
+          STAGE: ${{ steps.relational.outputs.assets }}
+        run: |
+          set -euo pipefail
+          name="vehiclesdb-$VERSION"
+          files=("$name.sqlite" "$name-parquet.zip" "$name-SHA256SUMS.txt")
+          (cd "$STAGE" && sha256sum --strict --check "$STAGE.sha256")
+          inventory=$(gh release view "$TAG" --json assets --jq '.assets[].name')
+          for file in vehicles.json vehicles.min.json vehicles.csv catalog.sqlite vehicles.parquet manifest.json ATTRIBUTION.md; do
+            grep -Fxq "$file" <<< "$inventory" || { echo "::error::Missing $file"; exit 1; }
+          done
+          # A retry may see a partial upload. Verify existing bytes before
+          # adding missing files. Never overwrite a conflicting asset.
+          dest=$(mktemp -d)
+          missing=()
+          for file in "${files[@]}"; do
+            test -s "$STAGE/$file"
+            if grep -Fxq "$file" <<< "$inventory"; then
+              gh release download "$TAG" --pattern "$file" --dir "$dest"
+              cmp "$STAGE/$file" "$dest/$file"
+            else
+              missing+=("$STAGE/$file")
+            fi
+          done
+          if (( ${#missing[@]} )); then
+            gh release upload "$TAG" "${missing[@]}"
+          fi
+          for file in "${files[@]}"; do
+            if [ ! -f "$dest/$file" ]; then
+              gh release download "$TAG" --pattern "$file" --dir "$dest"
+            fi
+            cmp "$STAGE/$file" "$dest/$file"
+          done
+
       # One issue, updated — never a new issue per failure night.
       - name: Open/update release-channel-failure issue
         if: failure()
@@ -309,6 +370,7 @@ jobs:
           - **Archive boundary**: an internal document is in the release zip, and therefore in the Zenodo DOI record. Add its \`export-ignore\` line and cut a patch release.
           - **HF card guard**: the live dataset card has sections the kit lacks; pushing would delete them. Reconcile \`huggingface/README.md\` first.
           - **HF_TOKEN**: expired OAuth token — mint a fine-grained WRITE token at hf.co/settings/tokens and \`gh secret set HF_TOKEN\`.
+          - **Relational package**: inspect the tagged catalog, DuckDB install and asset checks. Keep conflicting published bytes intact for review.
 
           Procedure: RELEASE-RUNBOOK.md §5 (pipeline repo)."
           existing=$(gh issue list --search "\"$title\" in:title state:open" --json number --jq '.[0].number' || true)

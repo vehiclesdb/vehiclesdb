@@ -2,6 +2,7 @@
 
 # Exercise the public package script without a register download or a release.
 # Run ruby scripts/package_release/test.rb with the package tools installed.
+require "digest"
 require "fileutils"
 require "json"
 require "rbconfig"
@@ -55,7 +56,26 @@ if $PROGRAM_NAME == __FILE__
   [true, false].each do |current|
     Dir.mktmpdir("package-fixture") do |dir|
       fixture(dir, current:)
-      system(RbConfig.ruby, File.join(__dir__, "check.rb"), dir, exception: true)
+      check = [RbConfig.ruby, File.join(__dir__, "check.rb"), dir]
+      if current
+        inside = File.join(dir, "assets")
+        abort "staged inside the data tree" if system(*check, "--stage", inside, err: File::NULL) || File.exist?(inside)
+        Dir.mktmpdir("package-output") do |tmp|
+          dest = File.join(tmp, "staged assets")
+          system(*check, "--stage", dest, exception: true)
+          name = "vehiclesdb-2099.01.1"
+          files = ["#{name}.sqlite", "#{name}-parquet.zip"]
+          sums = "#{name}-SHA256SUMS.txt"
+          abort "wrong release files" unless Dir.children(dest).sort == (files + [sums]).sort
+          inventory = File.readlines(File.join(dest, sums), chomp: true)
+          files.each do |file|
+            digest = Digest::SHA256.file(File.join(dest, file)).hexdigest
+            abort "missing digest for #{file}" unless inventory.include?("#{digest}  #{file}")
+          end
+        end
+      else
+        system(*check, exception: true)
+      end
     end
   end
 end

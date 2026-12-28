@@ -3,7 +3,7 @@
 #
 # check.rb — prove the relational package is (1) lossless and (2) reproducible.
 #
-#   ruby scripts/package_release/check.rb [DATA_ROOT]
+#   ruby scripts/package_release/check.rb [DATA_ROOT [--stage NEW_DIR]]
 #
 # 1. Runs scripts/package_release.sh twice over DATA_ROOT into two temp dirs and
 #    requires identical SHA256SUMS (same machine, same toolchain).
@@ -18,15 +18,25 @@
 # 5. Requires meta.attribution_notices to equal DATA_ROOT/ATTRIBUTION.md byte for byte,
 #    in the SQLite file and in meta.parquet (the standalone .sqlite carries the notices).
 #
-# Exit 0 = all hold. Needs the same tools as package_release.sh.
+# --stage checks the ZIP with unzip, then keeps only the three release assets
+# from the verified first run in a new directory outside the data tree.
 
+require "digest"
+require "fileutils"
 require "json"
 require "open3"
 require "tmpdir"
 
 HERE = __dir__
+abort "usage: check.rb [DATA_ROOT [--stage NEW_DIR]]" unless ARGV.size <= 1 || (ARGV.size == 3 && ARGV[1] == "--stage")
 ROOT = File.expand_path(ARGV[0] || File.join(HERE, "..", ".."))
 PKG  = File.join(HERE, "..", "package_release.sh")
+STAGE = File.expand_path(ARGV[2]) if ARGV[2]
+if ARGV[2]
+  parent = File.realpath(File.dirname(STAGE))
+  data = File.realpath(ROOT)
+  abort "use a new staging directory outside DATA_ROOT" if File.exist?(STAGE) || parent == data || parent.start_with?("#{data}/")
+end
 
 def sh!(*cmd)
   out, err, st = Open3.capture3(*cmd)
@@ -180,5 +190,26 @@ Dir.mktmpdir("vdbpkg-check") do |tmp|
   end
   puts "values: #{sample.size} sample models match JSON (availability, popularity, former_ids, deciles)"
   fail!("sqlite integrity") unless sqlite(db, "PRAGMA integrity_check").strip == "ok"
+
+  if ARGV[2]
+    # Upload these exact bytes, never a third build. Check the packed files
+    # against the tables just verified, including the complete notice.
+    name = "vehiclesdb-#{version}"
+    zip = "#{name}-parquet.zip"
+    members = (%w[README.md schema.sql ATTRIBUTION.md] + want.keys.map { |t| "#{t}.parquet" })
+              .sort.map { |f| "#{name}-parquet/#{f}" }
+    Dir.chdir(a) do
+      fail!("ZIP inventory") unless sh!("unzip", "-Z1", zip).lines(chomp: true).sort == members
+      members.each do |path|
+        fail!("ZIP differs at #{path}") unless sh!("unzip", "-p", zip, path).b == File.binread(path)
+      end
+      assets = ["#{name}.sqlite", zip]
+      sums = (assets + members).map { |file| "#{Digest::SHA256.file(file).hexdigest}  #{file}\n" }.join
+      fail!("SHA256SUMS differs from checked files") unless sa == sums
+      Dir.mkdir(STAGE)
+      FileUtils.cp(assets, STAGE)
+      FileUtils.cp("SHA256SUMS", File.join(STAGE, "#{name}-SHA256SUMS.txt"))
+    end
+  end
   puts "check: OK — #{version}"
 end

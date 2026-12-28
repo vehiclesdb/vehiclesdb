@@ -12,6 +12,8 @@ on:
 jobs:
   lint:
     runs-on: ubuntu-latest
+    outputs:
+      check_package: ${{ steps.package_paths.outputs.changed }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -87,3 +89,35 @@ jobs:
 
       - name: Dataset name-shape report (non-blocking until debt is zero)
         run: ruby scripts/lint_dataset.rb --report
+
+      - name: Detect relational export changes
+        if: github.event_name == 'pull_request'
+        id: package_paths
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+        run: |
+          set -euo pipefail
+          changed=$(git diff --name-only "$BASE" HEAD -- scripts/package_release.sh \
+            scripts/package_release/ .github/workflows/release-channels.yml .github/workflows/lint.yml)
+          if [ -n "$changed" ]; then echo "changed=true" >> "$GITHUB_OUTPUT"; fi
+
+  package:
+    needs: lint
+    if: needs.lint.outputs.check_package == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: "3.4"
+      - name: Verify the committed catalog and synthetic fixtures without uploading
+        run: |
+          set -euo pipefail
+          dir=$(mktemp -d)
+          bash scripts/package_release/stage.sh "$dir"
+          (cd "$dir/assets" && sha256sum --strict --check "$dir/assets.sha256")
+          PATH="$dir:$PATH" ruby scripts/package_release/test.rb
